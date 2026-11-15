@@ -20,3 +20,11 @@ Anomaly colour in a raw multi-sensor cell is the mean of supported per-sensor pe
 Require original Parquet inputs, exact bounds, source URLs/snapshot identity, retrieval time, checksums, quality rules and observation opportunity limitations. Zero requires positive retrieval evidence; absence remains missing. Fit all preprocessing on training only. Keep SP and NRT separate. No uncertainty band without a justified, evaluated construction. No causal orbital-loss claim from detection-time regressions alone. Compare new candidates against scalar and frozen seasonal baselines under a new preregistered temporal evaluation; the old holdout cannot select a replacement.
 
 The current uploaded availability table lists product ranges, not region-level retrieval. Published registry coverage remains authoritative. The owner-supplied emblem is approved as a project identity reference; adding it is deferred until an original file is accessible. It is not a scientific map or an official NASA endorsement.
+
+## Monthly Parquet addendum acceptance
+
+- Inventory the delivered files and verify each input checksum. Missing series months stay n/a. A row with a recorded zero remains zero.
+- Monthly analysis uses the nine-region Parquet snapshot. Calendar and CSV distinguish platform composition, product, partial calendar months and unknown retrieval completeness. NRT is not joined into the SP reference series.
+- Score both metrics and all registered held-year candidates. Report each region's outcomes and release a residual interval only for a supported conversion. The Parquet-backed series is exploratory until source retrieval provenance is recovered.
+- Observation-level maps use the separate release. For a retrieved sensor pair, show both, MODIS-only and VIIRS-only cell counts and export the classification with UTC and provenance.
+- Direct visits to /, /demo, /pitch and /methods load the monthly calendar, guided cases, evaluation summary and monthly methods respectively. Observation-level deep links remain available.

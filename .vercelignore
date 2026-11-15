@@ -13,6 +13,10 @@ AGENTS.md
 data-availability.csv
 .gitattributes
 .gitignore
+backfill/
+AUDIT.md
+DECISIONS.md
+REQUIREMENTS.md
 # Pinned expansion data; original public paths remain local.
 /web/data/california-nrt-dashboard-6265180cc53a.json
 /web/data/california-nrt-dashboard-88b0a7041e2e.json

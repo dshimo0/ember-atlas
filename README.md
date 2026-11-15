@@ -121,6 +121,17 @@ A successful retrieval with no reported detections yields zero. Missing retrieva
 
 [Full methodology](docs/methodology.md) · [Data acceptance rules](specs/002-data.md) · [Regional evaluation protocol](data/regional-evaluation-protocol-v1.json)
 
+## Monthly Parquet calendar
+
+The local monthly calendar at `/` uses the delivered nine-region backfill. Its report separates the native counts and summed FRP from the occupied-cell-day observation workspace at `/explore`. Retrieval completeness of the Parquet snapshot is unknown. See [AUDIT.md](AUDIT.md), [model selection](docs/selection_rule.md) and [the backfill README](backfill/README.md).
+
+To rebuild it from the local Parquets, install `backfill/requirements.txt` and run:
+
+```powershell
+python scripts/build_monthly_backfill.py --as-of 2026-11-15
+python scripts/serve.py --port 8000
+```
+
 ## Run locally
 
 The application is static HTML/CSS and native JavaScript modules, with locally vendored Leaflet 1.9.4. Serving it uses Python's standard library; there is no frontend install or build step. Python 3.12 is the tested runtime.
@@ -224,7 +235,7 @@ The [backfill integration review](docs/backfill-review.md) separates adopted pre
 
 ## Discover and Explore
 
-[Discover](https://ember-atlas-opal.vercel.app/) explains the measurement problem with observed September evidence and a clickable calendar preview. [Explore](https://ember-atlas-opal.vercel.app/explore) opens the map-first workspace; expand Monthly calendar & history to investigate another month. [Guided demo](https://ember-atlas-opal.vercel.app/demo) has four scenes; [Pitch](https://ember-atlas-opal.vercel.app/pitch) has seven frames. Legacy root selection URLs redirect to Explore with filters preserved. The frontend remains static HTML/ES modules with Vercel rewrites; current implementation and evidence are on the `work` branch, not the stale default branch. See [spec 008](specs/008-discover-explore.md).
+[Discover](https://ember-atlas-opal.vercel.app/discover) explains the measurement problem with observed September evidence and a clickable calendar preview. [Explore](https://ember-atlas-opal.vercel.app/explore) opens the map-first workspace; expand Monthly calendar & history to investigate another month. The observation [demo](https://ember-atlas-opal.vercel.app/demo?region=pantanal) has four scenes, and the observation [pitch](https://ember-atlas-opal.vercel.app/pitch?slide=1) has seven frames. The default demo and pitch introduce the monthly calendar. The frontend remains static HTML/ES modules with Vercel rewrites; current implementation and evidence are on the `work` branch, not the stale default branch. See [spec 008](specs/008-discover-explore.md).
 
 ## Evidence presentation and disclosure
 

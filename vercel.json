@@ -6,15 +6,15 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/",
+      "destination": "/monthly.html"
+    },
+    {
+      "source": "/discover",
+      "destination": "/index.html"
+    },
+    {
       "source": "/explore",
-      "destination": "/workspace.html"
-    },
-    {
-      "source": "/demo",
-      "destination": "/workspace.html"
-    },
-    {
-      "source": "/pitch",
       "destination": "/workspace.html"
     },
     {
@@ -22,8 +22,196 @@
       "destination": "/about.html"
     },
     {
-      "source": "/methods",
+      "source": "/demo",
+      "has": [
+        {
+          "type": "query",
+          "key": "region"
+        }
+      ],
       "destination": "/workspace.html"
+    },
+    {
+      "source": "/demo",
+      "has": [
+        {
+          "type": "query",
+          "key": "step"
+        }
+      ],
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/demo",
+      "has": [
+        {
+          "type": "query",
+          "key": "view"
+        }
+      ],
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/demo",
+      "has": [
+        {
+          "type": "query",
+          "key": "benchmark"
+        }
+      ],
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/demo",
+      "has": [
+        {
+          "type": "query",
+          "key": "month"
+        }
+      ],
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/demo",
+      "has": [
+        {
+          "type": "query",
+          "key": "mode"
+        }
+      ],
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/demo",
+      "has": [
+        {
+          "type": "query",
+          "key": "area"
+        }
+      ],
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/demo",
+      "has": [
+        {
+          "type": "query",
+          "key": "sensor"
+        }
+      ],
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/demo",
+      "has": [
+        {
+          "type": "query",
+          "key": "encoding"
+        }
+      ],
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/demo",
+      "destination": "/monthly.html"
+    },
+    {
+      "source": "/pitch",
+      "has": [
+        {
+          "type": "query",
+          "key": "slide"
+        }
+      ],
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/pitch",
+      "destination": "/monthly.html"
+    },
+    {
+      "source": "/methods",
+      "has": [
+        {
+          "type": "query",
+          "key": "detail"
+        }
+      ],
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/methods",
+      "has": [
+        {
+          "type": "query",
+          "key": "region"
+        }
+      ],
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/methods",
+      "has": [
+        {
+          "type": "query",
+          "key": "mode"
+        }
+      ],
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/methods",
+      "has": [
+        {
+          "type": "query",
+          "key": "month"
+        }
+      ],
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/methods",
+      "has": [
+        {
+          "type": "query",
+          "key": "view"
+        }
+      ],
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/methods",
+      "has": [
+        {
+          "type": "query",
+          "key": "area"
+        }
+      ],
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/methods",
+      "has": [
+        {
+          "type": "query",
+          "key": "sensor"
+        }
+      ],
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/methods",
+      "has": [
+        {
+          "type": "query",
+          "key": "encoding"
+        }
+      ],
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/methods",
+      "destination": "/monthly.html"
     }
   ]
 }
