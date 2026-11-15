@@ -13,7 +13,7 @@ def local_dependencies(ref,seen=None):
    name=value.get('file')
    if name and not value.get('url'):
     assert isinstance(name,str)and Path(name).name==name
-    path=ROOT/name;key=str(path)
+    path=ROOT/name;key=path.as_posix()
     if key not in seen:
      seen.add(key)
      if name.endswith('.json'):walk(json.loads(path.read_text()))
@@ -42,7 +42,7 @@ def pin(commit):
  ref=publish('regions',registry);atomic_write(ROOT/'regions.json',encode(ref))
  served=protected|local_dependencies(ref)|{'web/data/regions.json'}
  # Superseded unpublished metadata stays in Git, outside the constrained Vercel upload.
- excluded=sorted(str(p)for p in ROOT.iterdir()if p.is_file()and str(p)not in served)
+ excluded=sorted(p.as_posix() for p in ROOT.iterdir() if p.is_file() and p.as_posix() not in served)
  ignore=Path('.vercelignore');header=ignore.read_text().split('# Pinned expansion data')[0].split('# Pinned expansion shards')[0].rstrip()
  ignore.write_text(header+'\n# Pinned expansion data; original public paths remain local.\n'+'\n'.join('/'+p for p in excluded)+'\n')
  atomic_write(CATALOG,encode({'schema':'ember-published-static-data-1','preserved_baseline':BASELINE,'paths':sorted(served)}))
