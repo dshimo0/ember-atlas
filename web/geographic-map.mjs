@@ -1,4 +1,4 @@
-import {occupiedDays} from './model.mjs';
+import {occupiedDays,overlapCells} from './model.mjs';
 import './vendor/leaflet/leaflet.js';
 const L = globalThis.L;
 const STUDY = [[-23, -59], [-15, -54]];
@@ -98,8 +98,21 @@ export function createGeographicMap(element, geography) {
       }
       const pointCount=pointLayer.getLayers().length;
       const product=document.getElementById('mapProduct').value.replace('_SP',selection.mode==='nrt'?'_NRT':'_SP');
-      const grid=occupiedDays(rows,product),gridAvailable=selection.retrieved_products?selection.retrieved_products.includes(product):true;
-      if(document.getElementById('showGrid').checked)for(const c of grid){
+      const overlap = product === 'overlap';
+      const retrieved = selection.retrieved_products ?? [];
+      const gridAvailable = overlap ? selection.sensor === 'both' && selection.completePair :
+        selection.retrieved_products ? retrieved.includes(product) : true;
+      const grid = overlap ? (gridAvailable ? overlapCells(rows,selection.mode) : []) : occupiedDays(rows,product);
+      const counts = {'both':0,'MODIS-only':0,'VIIRS-only':0};
+      const colors = {'both':'#7956a3','MODIS-only':'#d47b26','VIIRS-only':'#20899a'};
+      if (overlap) for (const cell of grid) {
+        counts[cell.category]++;
+        if (!document.getElementById('showGrid').checked) continue;
+        L.rectangle([[cell.lat*.05,cell.lon*.05],[(cell.lat+1)*.05,(cell.lon+1)*.05]],{
+          renderer:sensorRenderer,color:colors[cell.category],weight:.5,fillColor:colors[cell.category],fillOpacity:.85
+        }).bindTooltip(cell.category+': MODIS '+cell.modis+' · NOAA-20 VIIRS '+cell.viirs+' occupied UTC days').addTo(pointLayer);
+      }
+      if(!overlap && document.getElementById('showGrid').checked)for(const c of grid){
         L.rectangle([[c.lat*.05,c.lon*.05],[(c.lat+1)*.05,(c.lon+1)*.05]],{renderer:sensorRenderer,color:product.startsWith('MODIS')?'#8a5718':'#147185',weight:.25,fillColor:(product.startsWith('MODIS')?['#ffd166','#fca636','#ed6925','#c13b13','#7f230b']:['#a4e8e0','#56c5cc','#169db6','#087692','#034c67'])[Math.min(4,Math.floor((c.occupied_days-1)/Math.max(1,(selection.period_days||31)/5)))],fillOpacity:.85})
          .bindTooltip(`${product}: ${c.occupied_days} occupied UTC days in this 0.05° cell. ${c.dates.join(', ')}. Observed occupancy, no spatial adjustment.`).addTo(pointLayer);
       }
@@ -110,10 +123,10 @@ export function createGeographicMap(element, geography) {
       if(areaKey!==lastArea){map.fitBounds(selectedBounds,{padding:[25,25],animate:false});lastArea=areaKey;}
       const layers = pointLayer.getLayers(), first = pointCount?layers[0]:null;
       element.dataset.points = String(pointCount); element.dataset.observations = String(rows.length);
-      element.dataset.region=selection.region||'pantanal';element.dataset.gridCells=String(grid.length);element.dataset.gridAvailable=String(gridAvailable);element.dataset.cellDays=!gridAvailable?'':String(grid.reduce((n,c)=>n+c.occupied_days,0));element.dataset.gridProduct=product;
+      element.dataset.region=selection.region||'pantanal';element.dataset.gridCells=String(grid.length);element.dataset.gridAvailable=String(gridAvailable);element.dataset.cellDays=!gridAvailable?'':String(grid.reduce((n,c)=>n+(c.occupied_days??0),0));element.dataset.gridProduct=product;
       element.dataset.area = selection.area; element.dataset.sensor = selection.sensor; element.dataset.month = selection.month;
       element.dataset.sample = first ? JSON.stringify({latitude: first.getLatLng().lat, longitude: first.getLatLng().lng, product: first.options.product}) : '';
-      element.dispatchEvent(new CustomEvent('mapdisplaychange',{detail:{shown:pointCount,total:rows.length,gridCells:grid.length,cellDays:grid.reduce((n,c)=>n+c.occupied_days,0),product,periodDays:selection.period_days||31,gridAvailable:gridAvailable}}));
+      element.dispatchEvent(new CustomEvent('mapdisplaychange',{detail:{shown:pointCount,total:rows.length,gridCells:grid.length,cellDays:grid.reduce((n,c)=>n+(c.occupied_days??0),0),product,periodDays:selection.period_days||31,gridAvailable,overlap,counts}}));
       return pointCount;
   }
   for(const id of ['layerModis','layerViirs','showGrid','showPoints','mapProduct'])document.getElementById(id).addEventListener('change',()=>{if(lastSelection)update(lastRows,lastSelection);});

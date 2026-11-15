@@ -7,7 +7,7 @@ import {evaluateValidation,referenceRows,sensitivitySummary} from './analysis.mj
 import {activityPlot,diagnosticPlots,comparisonPlot} from './evidence-charts.mjs';
 import {createPitch} from './pitch.mjs';
 import {createGeographicMap} from './geographic-map.mjs';
-import {PRODUCTS, SENSOR_NAMES, AREAS, monthEnd, monthName, monthsBetween, selectedProducts, scope, makeIndex, aggregateMonth, adjustment, historicalBaseline, filterObservations, observationCSV, aggregateCSV,cellCSV,evaluationPhase} from './model.mjs';
+import {PRODUCTS, SENSOR_NAMES, AREAS, monthEnd, monthName, monthsBetween, selectedProducts, scope, makeIndex, aggregateMonth, adjustment, historicalBaseline, filterObservations, observationCSV, aggregateCSV,cellCSV,overlapCellCSV,evaluationPhase} from './model.mjs';
 const $ = id => document.getElementById(id);
 let summary, validation, index, geography, geographicMap, selected = '2024-09', observations = [], selectionToken = 0, loadedSelection = '', ready = false;
 const shardCache = new Map();
@@ -123,7 +123,13 @@ function comparison(s, values) {
 function map(s, rows = []) {
   if (!geographicMap) return;
   document.querySelector('.occupancy-key').hidden=loadedSelection!==selectionKey(s);
-  const shown = geographicMap.update(rows, {...s, month:selected,retrieved_products:loadedSelection===selectionKey(s)?selectedProducts('both',s.mode).filter(p=>row(selected,p,s).retrieved>0):[],period_days:Math.round((Date.parse(scope(selected,s).to)-Date.parse(scope(selected,s).from))/86400000)+1,mapProduct:$('mapProduct').value});
+  const {from,to} = scope(selected,s);
+  const periodDays = Math.round((Date.parse(to)-Date.parse(from))/86400000)+1;
+  const loaded = loadedSelection === selectionKey(s);
+  const products = selectedProducts('both',s.mode);
+  const retrievedProducts = loaded ? products.filter(product => row(selected,product,s).retrieved > 0) : [];
+  const completePair = loaded && products.every(product => row(selected,product,s).retrieved === periodDays);
+  geographicMap.update(rows, {...s,month:selected,retrieved_products:retrievedProducts,period_days:periodDays,completePair});
   $('mapMonth').textContent = `${monthName(selected)} · ${s.area === 'all' ? summary.name+' study area' : AREAS[s.area]}`;
 
 }
@@ -344,7 +350,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.fullscreen
 $('layerOpacity').oninput=e=>{$('opacityValue').textContent=e.target.value+'%';document.querySelector('#map .leaflet-observations-pane').style.opacity=String(+e.target.value/100);};
 $('fullArchive').onclick=()=>{$('start').value=summary.coverage.start;$('end').value=summary.coverage.end;commitSelection();};
 $('downloadReplay').onclick=()=>download(replayCSV(index,state(),validation,summary.snapshot.sha256),`ember-replay-${state().region}-${state().start}_${state().end}.csv`);
-$('downloadCells').onclick=()=>{const s=state(),dates=scope(selected,s),product=$('mapProduct').value.replace('_SP',s.mode==='nrt'?'_NRT':'_SP');download(cellCSV(observations,product,{...s,from:dates.from,to:dates.to},summary.snapshot.sha256),`ember-cells-${s.region}-${selected}-${product}.csv`);};
+$('downloadCells').onclick=()=>{const s=state(),dates=scope(selected,s),product=$('mapProduct').value.replace('_SP',s.mode==='nrt'?'_NRT':'_SP');const window={...s,from:dates.from,to:dates.to};const exported=product==='overlap'?overlapCellCSV(observations,window,summary.snapshot.sha256):cellCSV(observations,product,window,summary.snapshot.sha256);download(exported,`ember-cells-${s.region}-${selected}-${product}.csv`);};
 for(const id of ['area','start','end','sensor'])$(id).addEventListener('change',commitSelection);
 $('monthSelect').onchange=e=>{selected=e.target.value;commitSelection();};
 $('calendarEncoding').onchange=()=>commitSelection();
@@ -352,7 +358,16 @@ $('calendarView').onchange=e=>{view=e.target.value;commitSelection();};
 $('stepBack').onclick=()=>goStep(guideStep-1);$('stepNext').onclick=()=>goStep(guideStep+1);
 $('resetDemo').onclick=()=>{const ref=release.registry.regions[0].datasets.sp;history.pushState(null,'',stateURL('/demo',datasetDefaults(ref,'pantanal')));$('layerModis').checked=true;$('layerViirs').checked=true;$('showGrid').checked=true;$('showPoints').checked=false;$('mapProduct').value='VIIRS_NOAA20_SP';applyLocation().then(()=>$('fitStudyArea').click());};
 $('useFullArea').onclick=()=>{$('region').value='pantanal';$('dataMode').value='sp';switchDataset();};
-$('map').addEventListener('mapdisplaychange',e=>{if(loadedSelection===selectionKey(state())){$('mapLoading').textContent=!e.detail.gridAvailable?`${e.detail.product}: occupancy unavailable; no retrieval. ${number(e.detail.total)} records from other selected products.`:`${number(e.detail.gridCells)} occupied cells · ${number(e.detail.cellDays)} cell-days · ${number(e.detail.shown)} sampled detections shown / ${number(e.detail.total)} matching observations.`;$('downloadCells').disabled=!e.detail.gridAvailable;$('gridLegend').textContent=!e.detail.gridAvailable?`${e.detail.product}: occupancy unavailable; no retrieval for this sensor/window.`:`${e.detail.product} · occupied UTC days per 0.05° cell · ${e.detail.periodDays} selected UTC days; darker = more occupied days.`;$('occupancyMax').textContent=`${e.detail.periodDays} selected UTC days`;document.querySelector('.occupancy-key').hidden=!e.detail.gridAvailable;document.querySelector('.occupancy-key').dataset.sensor=e.detail.product.startsWith('MODIS')?'modis':'viirs';}});
+$('map').addEventListener('mapdisplaychange',e=>{if(loadedSelection===selectionKey(state())){
+ if(e.detail.overlap){
+  const counts=e.detail.counts;
+  $('mapLoading').textContent=e.detail.gridAvailable?`Both: ${number(counts.both)} · MODIS-only: ${number(counts['MODIS-only'])} · VIIRS-only: ${number(counts['VIIRS-only'])} cells.`:'Overlap requires both products to cover the entire selected UTC window and the Both sensors filter.';
+  $('gridLegend').textContent='Purple: both · amber: MODIS-only · teal: VIIRS-only. Presence refers to any detection in the cell during the selected window.';
+  $('downloadCells').disabled=!e.detail.gridAvailable;
+  document.querySelector('.occupancy-key').hidden=true;
+  return;
+ }
+ $('mapLoading').textContent=!e.detail.gridAvailable?`${e.detail.product}: occupancy unavailable; no retrieval. ${number(e.detail.total)} records from other selected products.`:`${number(e.detail.gridCells)} occupied cells · ${number(e.detail.cellDays)} cell-days · ${number(e.detail.shown)} sampled detections shown / ${number(e.detail.total)} matching observations.`;$('downloadCells').disabled=!e.detail.gridAvailable;$('gridLegend').textContent=!e.detail.gridAvailable?`${e.detail.product}: occupancy unavailable; no retrieval for this sensor/window.`:`${e.detail.product} · occupied UTC days per 0.05° cell · ${e.detail.periodDays} selected UTC days; darker = more occupied days.`;$('occupancyMax').textContent=`${e.detail.periodDays} selected UTC days`;document.querySelector('.occupancy-key').hidden=!e.detail.gridAvailable;document.querySelector('.occupancy-key').dataset.sensor=e.detail.product.startsWith('MODIS')?'modis':'viirs';}});
 $('shareSelection').onclick=async()=>{const url=new URL(stateURL(currentRoute(),allState()),location.origin).href;try{await navigator.clipboard.writeText(url);$('shareStatus').textContent='Selection link copied.';}catch{$('shareStatus').innerHTML=`<a href="${url}">${escapeHTML(url)}</a>`;}};
 $('downloadManifest').onclick=async()=>{
  const s=state(),selection=allState(),dataset=summary,month=selected,selectedRows=observations,selectedIndex=index;

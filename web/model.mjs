@@ -84,6 +84,22 @@ export function occupiedDays(rows,product) {
  for(const r of rows)if(r.product===product){const lat=gridCell(r.latitude),lon=gridCell(r.longitude),key=lat+'|'+lon;if(!cells.has(key))cells.set(key,{lat,lon,days:new Set()});cells.get(key).days.add(r.date_utc);}
  return [...cells.values()].map(c=>({lat:c.lat,lon:c.lon,occupied_days:c.days.size,dates:[...c.days].sort()}));
 }
+export function overlapCells(rows, mode) {
+ const suffix = mode === 'nrt' ? '_NRT' : '_SP';
+ const cells = new Map();
+ for (const [key,product] of [['modis','MODIS'+suffix],['viirs','VIIRS_NOAA20'+suffix]]) {
+   for (const cell of occupiedDays(rows, product)) {
+     const id = cell.lat+'|'+cell.lon;
+     if (!cells.has(id)) cells.set(id,{lat:cell.lat,lon:cell.lon,modis:0,viirs:0});
+     cells.get(id)[key] = cell.occupied_days;
+   }
+ }
+ return [...cells.values()].map(cell => ({...cell, category:cell.modis && cell.viirs ? 'both' : cell.modis ? 'MODIS-only' : 'VIIRS-only'}));
+}
+export function overlapCellCSV(rows,state,snapshot) {
+ return csv(['region','product_pair','from_utc','through_utc','grid_south','grid_west','grid_degrees','category','modis_occupied_days','viirs_occupied_days','snapshot_sha256'],
+  overlapCells(rows,state.mode).map(c => [state.region,'MODIS + NOAA-20 VIIRS '+state.mode.toUpperCase(),state.from,state.to,c.lat*.05,c.lon*.05,.05,c.category,c.modis,c.viirs,snapshot]));
+}
 export function cellCSV(rows,product,state,snapshot){return csv(['region','product','from_utc','through_utc','grid_south','grid_west','grid_degrees','occupied_days','utc_days','snapshot_sha256'],occupiedDays(rows,product).map(c=>[state.region||'pantanal',product,state.from,state.to,c.lat*.05,c.lon*.05,.05,c.occupied_days,c.dates.join(';'),snapshot]));}
 
 export function evaluationPhase(month,s,v){
