@@ -1,0 +1,590 @@
+{
+  "pantanal:2024-09": {
+    "region": "pantanal",
+    "month": "2024-09",
+    "bounds": [
+      -58.5,
+      -22.0,
+      -55.0,
+      -16.0
+    ],
+    "source": "https://data.source.coop/portolan-mirrors/firms-catalog/detections/year=2024/detections.parquet",
+    "sourceRevision": "JVRULgRiJwLc4i9.hKOAtQeZ2Bf_Ujj3",
+    "acquiredUtc": "2026-11-16T00:19:38.870286+00:00",
+    "fromUtc": "2024-09-01",
+    "untilUtcExclusive": "2024-10-01",
+    "filters": "Strict bbox; type = 0 OR type IS NULL; no confidence filter",
+    "retrieval": "Query succeeded; observation opportunity and day-level zero remain unverified.",
+    "products": [
+      "Aqua:sp",
+      "NOAA-20:sp",
+      "NOAA-21:nrt",
+      "Suomi-NPP:sp",
+      "Terra:sp"
+    ],
+    "reconciliation": {
+      "status": "matched",
+      "backfillSha256": "2da5f8bf26346751b1abe164f57a67c337c759466e73022ed760aca70198c29a",
+      "expectedGroups": 46,
+      "actualGroups": 46,
+      "missingGroups": 0,
+      "newGroups": 0,
+      "changedGroups": 0,
+      "expectedDetections": 168601,
+      "actualDetections": 168601
+    },
+    "columns": [
+      "acquired_utc",
+      "longitude",
+      "latitude",
+      "sensor",
+      "satellite",
+      "quality",
+      "daynight",
+      "local_solar_bin",
+      "frp_mw",
+      "type"
+    ],
+    "file": "pantanal-2024-09.json.gz",
+    "sha256": "1269d961e9a00080e1dc6f0e0d82867c0f8ed45cf32a7d615a340d7b8abf2166"
+  },
+  "chilecito:2026-07": {
+    "region": "chilecito",
+    "month": "2026-07",
+    "bounds": [
+      -68.2,
+      -29.9,
+      -66.7,
+      -28.4
+    ],
+    "source": "https://data.source.coop/portolan-mirrors/firms-catalog/detections/year=2026/detections.parquet",
+    "sourceRevision": "o1_8e5OJFuH9OOsPbzl6rNBWDG_uHL76",
+    "acquiredUtc": "2026-11-16T00:30:33.766968+00:00",
+    "fromUtc": "2026-07-01",
+    "untilUtcExclusive": "2026-08-01",
+    "filters": "Strict bbox; type = 0 OR type IS NULL; no confidence filter",
+    "retrieval": "Query succeeded; observation opportunity and day-level zero remain unverified.",
+    "products": [
+      "Aqua:nrt",
+      "NOAA-20:nrt",
+      "NOAA-21:nrt",
+      "Suomi-NPP:nrt",
+      "Terra:nrt"
+    ],
+    "reconciliation": {
+      "status": "matched",
+      "backfillSha256": "e9b9dbac32ea7974ecd538afd2646680f9fd36e61a4e089cfffbf0d7a4a7f020",
+      "expectedGroups": 34,
+      "actualGroups": 34,
+      "missingGroups": 0,
+      "newGroups": 0,
+      "changedGroups": 0,
+      "expectedDetections": 1023,
+      "actualDetections": 1023
+    },
+    "columns": [
+      "acquired_utc",
+      "longitude",
+      "latitude",
+      "sensor",
+      "satellite",
+      "quality",
+      "daynight",
+      "local_solar_bin",
+      "frp_mw",
+      "type"
+    ],
+    "file": "chilecito-2026-07.json.gz",
+    "sha256": "c6c2db7c3d837c3a98b051a1687209417d457fc20378210e040fc86125b3a1ce"
+  },
+  "chilecito:2024-09": {
+    "region": "chilecito",
+    "month": "2024-09",
+    "bounds": [
+      -68.2,
+      -29.9,
+      -66.7,
+      -28.4
+    ],
+    "source": "https://data.source.coop/portolan-mirrors/firms-catalog/detections/year=2024/detections.parquet",
+    "sourceRevision": "JVRULgRiJwLc4i9.hKOAtQeZ2Bf_Ujj3",
+    "acquiredUtc": "2026-11-16T00:30:35.134481+00:00",
+    "fromUtc": "2024-09-01",
+    "untilUtcExclusive": "2024-10-01",
+    "filters": "Strict bbox; type = 0 OR type IS NULL; no confidence filter",
+    "retrieval": "Query succeeded; observation opportunity and day-level zero remain unverified.",
+    "products": [
+      "Aqua:sp",
+      "NOAA-20:sp",
+      "NOAA-21:nrt",
+      "Suomi-NPP:sp",
+      "Terra:sp"
+    ],
+    "reconciliation": {
+      "status": "matched",
+      "backfillSha256": "69ebeeb3624b94d043543c6f166b76b0d1fdcf2dffa26a2a312cbcd5327c783e",
+      "expectedGroups": 33,
+      "actualGroups": 33,
+      "missingGroups": 0,
+      "newGroups": 0,
+      "changedGroups": 0,
+      "expectedDetections": 284,
+      "actualDetections": 284
+    },
+    "columns": [
+      "acquired_utc",
+      "longitude",
+      "latitude",
+      "sensor",
+      "satellite",
+      "quality",
+      "daynight",
+      "local_solar_bin",
+      "frp_mw",
+      "type"
+    ],
+    "file": "chilecito-2024-09.json.gz",
+    "sha256": "a106dbd4da0ce9f22e10197810cf041942bb81842fe87839ff8c80d611067227"
+  },
+  "gran_chaco:2024-09": {
+    "region": "gran_chaco",
+    "month": "2024-09",
+    "bounds": [
+      -64.0,
+      -27.0,
+      -57.0,
+      -19.0
+    ],
+    "source": "https://data.source.coop/portolan-mirrors/firms-catalog/detections/year=2024/detections.parquet",
+    "sourceRevision": "JVRULgRiJwLc4i9.hKOAtQeZ2Bf_Ujj3",
+    "acquiredUtc": "2026-11-16T00:30:35.276578+00:00",
+    "fromUtc": "2024-09-01",
+    "untilUtcExclusive": "2024-10-01",
+    "filters": "Strict bbox; type = 0 OR type IS NULL; no confidence filter",
+    "retrieval": "Query succeeded; observation opportunity and day-level zero remain unverified.",
+    "products": [
+      "Aqua:sp",
+      "NOAA-20:sp",
+      "NOAA-21:nrt",
+      "Suomi-NPP:sp",
+      "Terra:sp"
+    ],
+    "reconciliation": {
+      "status": "matched",
+      "backfillSha256": "03373b13df573cb33093b4c097287e6ca58575402842339fdb02a07db763dd7f",
+      "expectedGroups": 46,
+      "actualGroups": 46,
+      "missingGroups": 0,
+      "newGroups": 0,
+      "changedGroups": 0,
+      "expectedDetections": 109237,
+      "actualDetections": 109237
+    },
+    "columns": [
+      "acquired_utc",
+      "longitude",
+      "latitude",
+      "sensor",
+      "satellite",
+      "quality",
+      "daynight",
+      "local_solar_bin",
+      "frp_mw",
+      "type"
+    ],
+    "file": "gran_chaco-2024-09.json.gz",
+    "sha256": "fe12136b47d2209bcaa4d26255f278fd4e310c174010cf52d145e8d6116f125b"
+  },
+  "california:2024-09": {
+    "region": "california",
+    "month": "2024-09",
+    "bounds": [
+      -123.5,
+      37.5,
+      -119.5,
+      41.5
+    ],
+    "source": "https://data.source.coop/portolan-mirrors/firms-catalog/detections/year=2024/detections.parquet",
+    "sourceRevision": "JVRULgRiJwLc4i9.hKOAtQeZ2Bf_Ujj3",
+    "acquiredUtc": "2026-11-16T00:30:35.807482+00:00",
+    "fromUtc": "2024-09-01",
+    "untilUtcExclusive": "2024-10-01",
+    "filters": "Strict bbox; type = 0 OR type IS NULL; no confidence filter",
+    "retrieval": "Query succeeded; observation opportunity and day-level zero remain unverified.",
+    "products": [
+      "Aqua:sp",
+      "NOAA-20:sp",
+      "NOAA-21:nrt",
+      "Suomi-NPP:sp",
+      "Terra:sp"
+    ],
+    "reconciliation": {
+      "status": "matched",
+      "backfillSha256": "48044b9804f6aac187d616f3406d4eb6cebb82add3a159084bfd122e7e43375f",
+      "expectedGroups": 47,
+      "actualGroups": 47,
+      "missingGroups": 0,
+      "newGroups": 0,
+      "changedGroups": 0,
+      "expectedDetections": 2805,
+      "actualDetections": 2805
+    },
+    "columns": [
+      "acquired_utc",
+      "longitude",
+      "latitude",
+      "sensor",
+      "satellite",
+      "quality",
+      "daynight",
+      "local_solar_bin",
+      "frp_mw",
+      "type"
+    ],
+    "file": "california-2024-09.json.gz",
+    "sha256": "032e366cdfb48e8e9ce21c39dc6004e0eddde6b3a45800d8fd5be893d0eca0d7"
+  },
+  "se_australia:2024-09": {
+    "region": "se_australia",
+    "month": "2024-09",
+    "bounds": [
+      144.0,
+      -38.5,
+      150.5,
+      -33.0
+    ],
+    "source": "https://data.source.coop/portolan-mirrors/firms-catalog/detections/year=2024/detections.parquet",
+    "sourceRevision": "JVRULgRiJwLc4i9.hKOAtQeZ2Bf_Ujj3",
+    "acquiredUtc": "2026-11-16T00:30:35.830484+00:00",
+    "fromUtc": "2024-09-01",
+    "untilUtcExclusive": "2024-10-01",
+    "filters": "Strict bbox; type = 0 OR type IS NULL; no confidence filter",
+    "retrieval": "Query succeeded; observation opportunity and day-level zero remain unverified.",
+    "products": [
+      "Aqua:sp",
+      "NOAA-20:sp",
+      "NOAA-21:nrt",
+      "Suomi-NPP:sp",
+      "Terra:sp"
+    ],
+    "reconciliation": {
+      "status": "matched",
+      "backfillSha256": "b0d341f03622570623bf012e38018e030477f2b13123a1e101ca115ea2ae4931",
+      "expectedGroups": 46,
+      "actualGroups": 46,
+      "missingGroups": 0,
+      "newGroups": 0,
+      "changedGroups": 0,
+      "expectedDetections": 3429,
+      "actualDetections": 3429
+    },
+    "columns": [
+      "acquired_utc",
+      "longitude",
+      "latitude",
+      "sensor",
+      "satellite",
+      "quality",
+      "daynight",
+      "local_solar_bin",
+      "frp_mw",
+      "type"
+    ],
+    "file": "se_australia-2024-09.json.gz",
+    "sha256": "0fec094917b1eaa84e692ae6c1d60d42021cc402324c64b3a7a01acb78326933"
+  },
+  "iberia:2024-09": {
+    "region": "iberia",
+    "month": "2024-09",
+    "bounds": [
+      -9.5,
+      36.0,
+      3.3,
+      43.8
+    ],
+    "source": "https://data.source.coop/portolan-mirrors/firms-catalog/detections/year=2024/detections.parquet",
+    "sourceRevision": "JVRULgRiJwLc4i9.hKOAtQeZ2Bf_Ujj3",
+    "acquiredUtc": "2026-11-16T00:30:35.869485+00:00",
+    "fromUtc": "2024-09-01",
+    "untilUtcExclusive": "2024-10-01",
+    "filters": "Strict bbox; type = 0 OR type IS NULL; no confidence filter",
+    "retrieval": "Query succeeded; observation opportunity and day-level zero remain unverified.",
+    "products": [
+      "Aqua:sp",
+      "NOAA-20:sp",
+      "NOAA-21:nrt",
+      "Suomi-NPP:sp",
+      "Terra:sp"
+    ],
+    "reconciliation": {
+      "status": "matched",
+      "backfillSha256": "17ca7dd386e65ca0dfc51d9b2c91cfe9c5683c823b5a6088abfffd8104f91248",
+      "expectedGroups": 53,
+      "actualGroups": 53,
+      "missingGroups": 0,
+      "newGroups": 0,
+      "changedGroups": 0,
+      "expectedDetections": 35115,
+      "actualDetections": 35115
+    },
+    "columns": [
+      "acquired_utc",
+      "longitude",
+      "latitude",
+      "sensor",
+      "satellite",
+      "quality",
+      "daynight",
+      "local_solar_bin",
+      "frp_mw",
+      "type"
+    ],
+    "file": "iberia-2024-09.json.gz",
+    "sha256": "594d3693c85cd7d5a5db421ee378d9bfe067b40e3810861097bf70ecc01ecbb1"
+  },
+  "siberia:2024-09": {
+    "region": "siberia",
+    "month": "2024-09",
+    "bounds": [
+      90.0,
+      56.0,
+      108.0,
+      66.0
+    ],
+    "source": "https://data.source.coop/portolan-mirrors/firms-catalog/detections/year=2024/detections.parquet",
+    "sourceRevision": "JVRULgRiJwLc4i9.hKOAtQeZ2Bf_Ujj3",
+    "acquiredUtc": "2026-11-16T00:30:36.031974+00:00",
+    "fromUtc": "2024-09-01",
+    "untilUtcExclusive": "2024-10-01",
+    "filters": "Strict bbox; type = 0 OR type IS NULL; no confidence filter",
+    "retrieval": "Query succeeded; observation opportunity and day-level zero remain unverified.",
+    "products": [
+      "Aqua:sp",
+      "NOAA-20:sp",
+      "NOAA-21:nrt",
+      "Suomi-NPP:sp",
+      "Terra:sp"
+    ],
+    "reconciliation": {
+      "status": "matched",
+      "backfillSha256": "15e3b430f34ff8f950b4f86f2111b34df4489515b7f834d0d2bb71b96eb7f136",
+      "expectedGroups": 71,
+      "actualGroups": 71,
+      "missingGroups": 0,
+      "newGroups": 0,
+      "changedGroups": 0,
+      "expectedDetections": 3275,
+      "actualDetections": 3275
+    },
+    "columns": [
+      "acquired_utc",
+      "longitude",
+      "latitude",
+      "sensor",
+      "satellite",
+      "quality",
+      "daynight",
+      "local_solar_bin",
+      "frp_mw",
+      "type"
+    ],
+    "file": "siberia-2024-09.json.gz",
+    "sha256": "64541b29cf1fb9292d4916f94bd47d13ee7cdb34d9b32a229560116abd584a64"
+  },
+  "amazonia_s:2024-09": {
+    "region": "amazonia_s",
+    "month": "2024-09",
+    "bounds": [
+      -64.0,
+      -13.0,
+      -50.0,
+      -6.0
+    ],
+    "source": "https://data.source.coop/portolan-mirrors/firms-catalog/detections/year=2024/detections.parquet",
+    "sourceRevision": "JVRULgRiJwLc4i9.hKOAtQeZ2Bf_Ujj3",
+    "acquiredUtc": "2026-11-16T00:34:30.023481+00:00",
+    "fromUtc": "2024-09-01",
+    "untilUtcExclusive": "2024-10-01",
+    "filters": "Strict bbox; type = 0 OR type IS NULL; no confidence filter",
+    "retrieval": "Query succeeded; observation opportunity and day-level zero remain unverified.",
+    "products": [
+      "Aqua:sp",
+      "NOAA-20:sp",
+      "NOAA-21:nrt",
+      "Suomi-NPP:sp",
+      "Terra:sp"
+    ],
+    "reconciliation": {
+      "status": "matched",
+      "backfillSha256": "043b0b63942da4d54b27d1e59e5a218ac6e9878d83a131da7ab24c82804c4df3",
+      "expectedGroups": 43,
+      "actualGroups": 43,
+      "missingGroups": 0,
+      "newGroups": 0,
+      "changedGroups": 0,
+      "expectedDetections": 876095,
+      "actualDetections": 876095
+    },
+    "columns": [
+      "acquired_utc",
+      "longitude",
+      "latitude",
+      "sensor",
+      "satellite",
+      "quality",
+      "daynight",
+      "local_solar_bin",
+      "frp_mw",
+      "type"
+    ],
+    "shards": [
+      {
+        "file": "amazonia_s-2024-09-w01.json.gz",
+        "sha256": "4857a278f30b04f2a4b83f88589a76fd9983a6d7dd0892c5e69593b73f97e9e6",
+        "count": 344763
+      },
+      {
+        "file": "amazonia_s-2024-09-w02.json.gz",
+        "sha256": "ff5a14e7e86aafe3a148523fcf5f798264fffb6a83309bfd9fdd22fb03b5cb61",
+        "count": 244219
+      },
+      {
+        "file": "amazonia_s-2024-09-w03.json.gz",
+        "sha256": "f016f769e82a517d8e134c7a7b934c40a3b6fd9fb5bc52f2866e15334faed7e5",
+        "count": 182811
+      },
+      {
+        "file": "amazonia_s-2024-09-w04.json.gz",
+        "sha256": "acd99e0f3213331cb13ca0ddb2400af5ec9d9a9df6fde50d29d0acca4f109ba2",
+        "count": 96509
+      },
+      {
+        "file": "amazonia_s-2024-09-w05.json.gz",
+        "sha256": "0f7aac046d12c886be4ddc08f5e296ebc26453f82950056be7527f38c9e3a8e1",
+        "count": 7793
+      }
+    ]
+  },
+  "cerrado:2024-09": {
+    "region": "cerrado",
+    "month": "2024-09",
+    "bounds": [
+      -52.0,
+      -16.0,
+      -43.0,
+      -7.0
+    ],
+    "source": "https://data.source.coop/portolan-mirrors/firms-catalog/detections/year=2024/detections.parquet",
+    "sourceRevision": "JVRULgRiJwLc4i9.hKOAtQeZ2Bf_Ujj3",
+    "acquiredUtc": "2026-11-16T00:34:34.072487+00:00",
+    "fromUtc": "2024-09-01",
+    "untilUtcExclusive": "2024-10-01",
+    "filters": "Strict bbox; type = 0 OR type IS NULL; no confidence filter",
+    "retrieval": "Query succeeded; observation opportunity and day-level zero remain unverified.",
+    "products": [
+      "Aqua:sp",
+      "NOAA-20:sp",
+      "NOAA-21:nrt",
+      "Suomi-NPP:sp",
+      "Terra:sp"
+    ],
+    "reconciliation": {
+      "status": "matched",
+      "backfillSha256": "4073a9d34f31a96bd0ec443cdc2969b5bcec03327f98879efb570f1aed415769",
+      "expectedGroups": 46,
+      "actualGroups": 46,
+      "missingGroups": 0,
+      "newGroups": 0,
+      "changedGroups": 0,
+      "expectedDetections": 571261,
+      "actualDetections": 571261
+    },
+    "columns": [
+      "acquired_utc",
+      "longitude",
+      "latitude",
+      "sensor",
+      "satellite",
+      "quality",
+      "daynight",
+      "local_solar_bin",
+      "frp_mw",
+      "type"
+    ],
+    "shards": [
+      {
+        "file": "cerrado-2024-09-w01.json.gz",
+        "sha256": "2174272e777f200ae1d6a1a422bcd5016da14f897283d112113c0ced40ba6051",
+        "count": 159164
+      },
+      {
+        "file": "cerrado-2024-09-w02.json.gz",
+        "sha256": "1948f0ea375851e5f46d5feddf4c329e21f919569dbe719f09e07be0bdb15cc5",
+        "count": 173019
+      },
+      {
+        "file": "cerrado-2024-09-w03.json.gz",
+        "sha256": "c50a00e0ec39713eaeb4995a2861305bf8d6956548f2eff6e64b52df9e8b213c",
+        "count": 140665
+      },
+      {
+        "file": "cerrado-2024-09-w04.json.gz",
+        "sha256": "fd7e979d74edfff4819b2cb8c9512ccdcf6f106a2b8c82ea5b2e302d9393fc52",
+        "count": 82009
+      },
+      {
+        "file": "cerrado-2024-09-w05.json.gz",
+        "sha256": "14284da740b91a04b9eb63a70a2c8c9c035091fef4061e6545525ee1f42a3c93",
+        "count": 16404
+      }
+    ]
+  },
+  "pantanal:2020-09": {
+    "region": "pantanal",
+    "month": "2020-09",
+    "bounds": [
+      -58.5,
+      -22.0,
+      -55.0,
+      -16.0
+    ],
+    "source": "https://data.source.coop/portolan-mirrors/firms-catalog/detections/year=2020/detections.parquet",
+    "sourceRevision": "7ZcKqSbj9QjK4T.3efTFOsjiRx4JmPmW",
+    "acquiredUtc": "2026-11-16T00:32:21.236705+00:00",
+    "fromUtc": "2020-09-01",
+    "untilUtcExclusive": "2020-10-01",
+    "filters": "Strict bbox; type = 0 OR type IS NULL; no confidence filter",
+    "retrieval": "Query succeeded; observation opportunity and day-level zero remain unverified.",
+    "products": [
+      "Aqua:sp",
+      "NOAA-20:sp",
+      "Suomi-NPP:sp",
+      "Terra:sp"
+    ],
+    "reconciliation": {
+      "status": "matched",
+      "backfillSha256": "d588401af114e88c9721d44002e75ae87c8f2a87f64d09d6ebb54bb299b73afd",
+      "expectedGroups": 35,
+      "actualGroups": 35,
+      "missingGroups": 0,
+      "newGroups": 0,
+      "changedGroups": 0,
+      "expectedDetections": 180479,
+      "actualDetections": 180479
+    },
+    "columns": [
+      "acquired_utc",
+      "longitude",
+      "latitude",
+      "sensor",
+      "satellite",
+      "quality",
+      "daynight",
+      "local_solar_bin",
+      "frp_mw",
+      "type"
+    ],
+    "file": "pantanal-2020-09.json.gz",
+    "sha256": "8d75125da33b8d7a12eff69f675513308d8e9ec857b5be334abe153aafe73b43"
+  }
+}

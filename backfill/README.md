@@ -14,3 +14,16 @@ python scripts/serve.py --port 8000
 The builder writes regional series, `site_data.json`, held-year `validation.json`, and the `coverage-manifest.json` under `web/data/monthly/`. See the [registered selection rule](../docs/selection_rule.md). The model and uncertainty are exploratory. The observation pipeline documents its own acquisition and calibration separately.
 
 The older Poisson code in `harmonize.py` and `build_site.py` remains blocked. Files in local `out/` are earlier experimental outputs. Use the registered builder to compute the new results from the delivered inputs.
+
+## Spatial and temporal explorer
+
+The canonical study rectangles are in the root `regions.json`, extracted from the supplied acquisition source. The separate observation workbench retains its own extents. From the repository root:
+
+    python scripts/build_spatial_month.py pantanal 2024-09
+    python scripts/build_spatial_month.py chilecito 2026-07
+    python scripts/build_spatial_month.py all 2024-09 --weekly
+    python scripts/build_forecasts.py
+
+Spatial extraction requires DuckDB with its matching httpfs and spatial extensions already available. The script reads a selected month from the Portolan annual object, reconciles counts and summed FRP against the Parquet groups, and writes SHA-256-addressed spatial artifacts with a coverage inventory. The all-region mode skips cases already indexed. Use weekly shards for large region-months. Partitions above the shard budget require a shorter extraction window.
+
+For future forecast publication, pass `--coverage-ledger` with JSON entries containing region, month, satellite, product, inputSha256, manifest and manifestSha256. Each source manifest is a project data file containing matching scope fields and days with date and status. Every UTC calendar day must have a retrieved record for the verified SP platform. A successful annual object query or presence of records alone does not establish that coverage.

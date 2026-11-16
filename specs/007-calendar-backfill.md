@@ -28,3 +28,10 @@ The current uploaded availability table lists product ranges, not region-level r
 - Score both metrics and all registered held-year candidates. Report each region's outcomes and release a residual interval only for a supported conversion. The Parquet-backed series is exploratory until source retrieval provenance is recovered.
 - Observation-level maps use the separate release. For a retrieved sensor pair, show both, MODIS-only and VIIRS-only cell counts and export the classification with UTC and provenance.
 - Direct visits to /, /demo, /pitch and /methods load the monthly calendar, guided cases, evaluation summary and monthly methods respectively. Observation-level deep links remain available.
+
+## Integrated geographic explorer
+
+- Exact backfill rectangles come from the recorded source configuration. Legacy observation study bounds stay individually identifiable.
+- Explore keeps region, month, product, platform and active view in one URL. A user polygon is held in the session and exported as local GeoJSON.
+- Spatial exports carry source revision and hash. The new extracts use the backfill bounds and strict boundary rule. Publish reconciliation results before using map points as evidence for the monthly snapshot. A separate snapshot can be explored with its own provenance and must not silently replace the Parquet totals.
+- Seasonal bands are descriptive same-month quantiles of comparable earlier years. Forecast candidates use a fixed SP platform, chronological training, separate calibration and test windows, and only publish when source completeness and the error gate both pass.

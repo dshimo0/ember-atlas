@@ -51,3 +51,7 @@ The existing observation workspace loads versioned `web/data/dashboard.json`, `r
 | Operational alerting or sensor-independent accuracy | No | No operational validation or ground truth |
 
 The official [NASA Space Apps challenge](https://www.spaceappschallenge.org/2026/challenges/modis-and-viirs-hot-spots/) supplies the harmonized-calendar objective. The [briefing video](https://www.youtube.com/watch?v=tEPHsiZtuvk) could not be retrieved for audiovisual verification. Chilecito in July 2026 remains a project-selected case. The NASA [FIRMS processing notes](https://forum.earthdata.nasa.gov/viewtopic.php?sid=f9029bc5fc633930f543d7af2b3765b6&t=5134) explain differences between rapid and standard products.
+
+## Acquisition source recovered
+
+The supplied backfill source describes the Portolan FIRMS annual GeoParquet mirror. Its nine study rectangles differ from the separately published observation regions. The source applies strict bounding-box containment, retains thermal type zero and null, uses no confidence threshold, and groups the acquisition date by month. Recovering the script establishes the intended extraction. The file alone does not prove which object versions supplied each local monthly file. The spatial inventory therefore reports result-level reconciliation and hashes for every newer extract.

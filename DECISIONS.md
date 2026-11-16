@@ -7,3 +7,7 @@
 - Comparisons require matched calendar-month sets, product and source composition. The app supplies a monthly empirical interval for a converted value. It withholds an interval for multi-month sums or differences because the available residuals have not established joint error across months.
 - Chilecito in July 2026 is the opening NRT example. Attribution to the briefing remains unverified. The monthly map uses reference locations as navigation markers, independent of exact aggregate acquisition bounds.
 - The snapshot was supplied locally. The coverage inventory records SHA-256 values for the received bytes and separates file presence from retrieval provenance. The old experimental generators remain gated. Git ships derived data and records the generator and protocol hashes without adding the original local Parquets.
+
+## Geographic alignment
+
+The root regions.json is a literal extraction of the supplied acquisition configuration. The monthly build exposes the same file for the explorer. Legacy bounding boxes remain in their original data path. Custom AOI aggregation uses raw points and cannot inherit the whole-rectangle conversion. The matched status checks counts and FRP by the original groups. It does not assert usable observation opportunity or daily zero.

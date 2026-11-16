@@ -404,7 +404,9 @@ def main():
     }
     write_json(output / "coverage-manifest.json", manifest)
     write_json(output / "validation.json", stats)
-    default_month = next((month for month in reversed(records["pantanal"]) if "harmonized" in month), {"month": cutoff})
+    available = [month for month in records["pantanal"] if "harmonized" in month]
+    default_month = next((month for month in available if month["month"] == "2024-09"),
+                         available[-1] if available else {"month": cutoff})
     site_data = {
         "start": dates[0], "end": cutoff, "snapshotUtc": args.as_of, "files": len(files),
         "rows": sum(file["rows"] for file in files), "regions": REGIONS, "pitch": pitch,
@@ -417,6 +419,10 @@ def main():
             "chilecitoNoaa20Count": rows.get(("chilecito", "2026-07", "NOAA-20", "nrt", "all"), [None])[0],
         },
     }
+    bounds = json.loads((ROOT / "regions.json").read_text(encoding="utf-8"))
+    if set(bounds) != set(REGIONS):
+        raise ValueError("The region registry does not match the monthly input regions")
+    write_json(output / "regions.json", bounds)
     write_json(output / "site_data.json", site_data)
     publish_preview(site_data, records["pantanal"])
     print(f"Built {len(records)} regions from {manifest['baseCommit'][:12]}; {len(pitch)} model selections")
