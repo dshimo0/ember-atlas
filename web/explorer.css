@@ -1,0 +1,51 @@
+:root{--atlas-navy:#0b1830;--atlas-blue:#28667e;--atlas-ember:#b44022}
+main{padding-top:1.5rem}
+#intro{margin-bottom:1.1rem}
+#intro h1{font-size:clamp(2rem,4vw,3.2rem)}
+.controls{border:1px solid var(--line);border-radius:.55rem}
+.analysis-tabs{display:flex;flex-wrap:wrap;gap:.4rem;border-bottom:1px solid var(--line);padding-bottom:.55rem;margin-bottom:1rem}
+.analysis-tabs button{border-color:transparent;padding-inline:1.2rem;min-height:44px;background:transparent}
+.analysis-tabs button[aria-pressed=true]{background:var(--atlas-navy);color:#f8fbff;border-color:#507390}
+#readout{display:flex;align-items:baseline;flex-wrap:wrap;gap:.2rem 1.25rem;margin:.7rem 0 1rem;padding:.65rem .95rem}
+#readout h2,#readout p{margin:0}#readout h2{font-size:1rem}#readout strong{font-size:1.35rem}#readout p:nth-of-type(n+2){font-size:.85rem}
+.calendar-legend{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;margin:.65rem 0;font-size:.85rem}
+.legend-ramp{height:.8rem;width:9rem;border-radius:2px;background:linear-gradient(90deg,#eee3c9,#e49151,#7f211a)}
+.legend-ramp[data-encoding=anomaly]{background:linear-gradient(90deg,#276487,#f3eeea,#9e341c)}
+.legend-ramp[data-encoding=coverage]{background:#e9af70}
+#calendar button.estimated-cell{border:2px dashed currentColor}
+#calendar .heat[aria-pressed=true]{outline-width:3px}
+#calendar-scroll{max-height:37rem}
+#calendar th[scope=row]{position:sticky;left:0;background:var(--panel)}
+.spatial-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:.55rem .85rem;margin-bottom:.65rem}
+.spatial-toolbar label{display:grid;gap:.15rem;font-size:.85rem}
+.spatial-toolbar .density-control{display:flex;align-items:center;min-height:44px}
+#detail-map{width:100%;height:clamp(20rem,59vh,37rem);border:1px solid #758b96;border-radius:.55rem;background:#a8c5d4;z-index:0}
+#detail-map .leaflet-control-zoom a{color:#1b2b3a}
+#spatial-status,.map-key{margin:.55rem 0;font-weight:650}
+#spatial-provenance{display:block;margin:.4rem 0;font-size:.85rem}
+[data-view=map] .actions{margin:.65rem 0}
+#aoi-import{display:block;max-width:min(100%,20rem)}
+#overview rect{fill:#bd7d43;fill-opacity:.65;stroke:#512b18;stroke-width:.45px}
+#overview [aria-current] rect,#overview a:focus-visible rect{stroke:var(--focus);stroke-width:1.1px}
+.daily-grid{display:grid;grid-template-columns:repeat(7,minmax(2.25rem,3.3rem));gap:.18rem;margin:.6rem 0}
+.daily-grid span{text-align:center;font-size:.8rem}.daily-grid button{background:var(--day-bg);color:#151812;padding:0;text-shadow:0 0 4px #fff;min-width:0}
+.daily-grid button[aria-pressed=true]{outline:3px solid var(--focus);outline-offset:-2px}
+.season-band{fill:#8aaec4;opacity:.65}.chart{border-radius:.4rem}
+#temporal-analysis h3{margin-top:1.6rem}
+#regional-comparison meter,#spatial-hours meter{width:100%;min-width:2.3rem;accent-color:var(--atlas-ember)}
+@media(max-width:690px){#detail-map{height:22rem}#readout{gap:.25rem .55rem}.spatial-toolbar label{max-width:100%}.spatial-toolbar select{min-width:0;max-width:100%}#calendar-scroll{max-height:24rem}.analysis-tabs button{padding-inline:.8rem}}
+.daily-year-grid{display:grid;width:max-content;grid-auto-flow:column;grid-template-rows:repeat(7,15px);grid-auto-columns:15px;gap:3px;padding:.5rem}.daily-year-grid button{min-width:0;min-height:0;padding:0;border-radius:2px;background:var(--day-bg);border:0}.daily-year-grid button:focus-visible{outline-offset:1px}
+.map-key .overlap-swatch{display:inline-flex;align-items:center;gap:.35rem;margin-right:1.1rem}.overlap-swatch i{display:inline-block;width:.85rem;height:.85rem;background:var(--swatch);border-radius:2px}.map-key small{display:block;font-weight:400}
+
+main{padding-top:1rem}#intro{margin-bottom:.7rem}#intro .kicker{margin-bottom:.35rem}
+#intro h1{font-size:clamp(1.9rem,3.8vw,2.7rem);margin-bottom:.4rem}
+#intro .lead{margin-bottom:.4rem;max-width:78ch}
+.controls{position:relative;gap:.45rem .65rem;padding:.55rem;margin-bottom:.55rem}
+.controls label[hidden]{display:none!important}
+.controls select{width:100%}
+.controls label:nth-child(3){min-width:11rem}
+#readout{margin:.55rem 0 .65rem;padding:.5rem .8rem}
+.analysis-tabs{margin-bottom:.6rem;padding-bottom:.35rem}
+.section-top h2{font-size:1.25rem;margin-bottom:.25rem}.section-top p{margin-bottom:.4rem}
+@media(max-width:690px){.controls label:nth-child(3){min-width:0}#intro .lead{font-size:.9rem}}
+#detail-map .leaflet-control-zoom a{width:44px;height:44px;line-height:44px}.daily-grid button{min-height:44px}

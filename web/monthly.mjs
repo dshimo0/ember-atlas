@@ -1,4 +1,6 @@
 
+import {drawAnalytics,forecastTable,summarizeYears} from './temporal-analysis.mjs';
+
 const byId = id => document.getElementById(id);
 const base = '/data/monthly/';
 const platformNames = ['Terra', 'Aqua', 'Suomi-NPP', 'NOAA-20', 'NOAA-21'];
@@ -7,8 +9,12 @@ const fmt = new Intl.NumberFormat('en', {maximumFractionDigits: 1});
 const pct = new Intl.NumberFormat('en', {style: 'percent', maximumFractionDigits: 1});
 const metricLabels = {n: 'reported detections', frp_sum: 'sum of reported FRP (MW)'};
 const cache = new Map();
-let site, detail, series, periods, regionResults, geography, filters;
+let site, detail, series, periods, geography, filters;
 let overviewVersion = 0;
+let spatial, regionBounds, panel = 'map', scoped = null, spatialDay = null;
+let scopeVersion = 0, forecastVersion = 0;
+const aoiResults = new Map();
+const panels = ['map','calendar','trends'];
 
 function json(path) {
     if (!cache.has(path)) cache.set(path, fetch(path).then(response => {
@@ -49,12 +55,12 @@ function validMonth(value) {
 }
 function readPeriods() {
     const params = new URLSearchParams(location.search);
-    return Object.fromEntries(Object.entries({a0:'2023-01',a1:'2023-12',b0:'2024-01',b1:'2024-12'}).map(
+    return Object.fromEntries(Object.entries({a0:'2020-09',a1:'2020-09',b0:'2024-09',b1:'2024-09'}).map(
         ([key, fallback]) => [key, validMonth(params.get(key)) ? params.get(key) : fallback]
     ));
 }
 function setAddress() {
-    history.replaceState(null, '', `/?${new URLSearchParams({...filters, ...periods})}`);
+    history.replaceState(null, '', `/?${new URLSearchParams({...filters, ...periods, panel, ...(spatialDay ? {day:spatialDay} : {})})}`);
 }
 function labelFor(regionDetail) {
     return filters.series === 'reference' ? metricLabels[regionDetail.selection?.metric ?? 'n'] : metricLabels[filters.metric];
@@ -123,19 +129,11 @@ function color(row, max) {
     const weight = max > 0 ? Math.sqrt(row.value / max) : 0;
     return heatColor(34 - weight * 22, 57, 93 - weight * 62);
 }
-function glyph(row) {
-    if (filters.encoding === 'coverage') return row.value == null ? 'n/a' : row.item.coverage === 'partial' ? 'P' : '?';
-    if (row.value == null) return 'n/a';
-    if (row.value === 0) return '0';
-    if (row.band) return 'V→M';
-    if (filters.series !== 'reference') return {'Terra':'T','Aqua':'A','Suomi-NPP':'S','NOAA-20':'20','NOAA-21':'21'}[filters.series];
-    return {'Terra':'T','Aqua':'A','Terra+Aqua':'T+A'}[row.composition] ?? 'M';
-}
-
 function drawCalendar() {
     const max = Math.max(0, ...series.map(row => row.value ?? 0));
     const groups = Map.groupBy(series, row => row.item.month.slice(0,4));
-    byId('legend').textContent = 'T = Terra, A = Aqua, S = Suomi-NPP, V→M = converted VIIRS. Hatched = partial calendar month. ? = rows present, retrieval completeness unknown. Gray = unavailable in this view.';
+    const scale = filters.encoding === 'coverage' ? 'Rows supplied' : filters.encoding === 'anomaly' ? 'Lower · same-month median · higher' : '0 to ' + number(max) + ' ' + labelFor(detail);
+    byId('legend').innerHTML = `<span class="legend-ramp" data-encoding="${filters.encoding}" aria-hidden="true"></span><strong>${esc(scale)}</strong><span>Estimated values are dashed. Hatched = partial; gray = unavailable.</span>`;
     const years = [...groups].reverse();
     byId('calendar').innerHTML = '<thead><tr><th scope="col">Year</th>' + monthNames.map(month => `<th scope="col">${month}</th>`).join('') + '</tr></thead><tbody>' +
         years.map(([year, months]) => `<tr><th scope="row">${year}</th>${months.map(row => {
@@ -143,8 +141,8 @@ function drawCalendar() {
             const selected = date === filters.month;
             const hint = esc(describe(row));
             const paint = color(row, max);
-            const cls = row.item.coverage === 'partial' ? 'partial' : row.value == null ? 'missing' : 'heat';
-            return `<td><button type="button" class="${cls}" data-date="${date}" tabindex="${selected ? 0 : -1}" aria-pressed="${selected}" aria-label="${hint}" title="${hint}" style="--heat:${paint.background};--cell-text:${paint.foreground}">${glyph(row)}</button></td>`;
+            const cls = row.item.coverage === 'partial' ? 'partial' : row.value == null ? 'missing' : row.band ? 'heat estimated-cell' : 'heat';
+            return `<td><button type="button" class="${cls}" data-date="${date}" tabindex="${selected ? 0 : -1}" aria-pressed="${selected}" aria-label="${hint}" title="${hint}" style="--heat:${paint.background};--cell-text:${paint.foreground}">${row.value == null ? '—' : row.value === 0 ? '0' : row.band ? '≈' : filters.encoding === 'coverage' ? '•' : ''}</button></td>`;
         }).join('')}${'<td></td>'.repeat(12 - months.length)}</tr>`).join('') + '</tbody>';
 }
 
@@ -157,7 +155,8 @@ function drawReadout(row) {
         `${percent(row.anomaly - 1)} vs earlier same-month median · ${row.baselineN} baseline years.${bandText}`;
     const applicability = filters.series !== 'reference' ? 'Raw platform series' : detail.selection ?
         'Exploratory regional evaluation · ' + detail.selection.model : 'No supported conversion model';
-    byId('readout').innerHTML = `<h2>${esc(site.regions[filters.region][0])} · ${row.item.month}</h2><p><strong>${number(row.value)}</strong> ${esc(labelFor(detail))}</p><p>${esc(row.source || 'Selected series unavailable')} · ${esc(row.composition || 'n/a')} · ${coverageLabel(row)}</p><p>${applicability}</p>${result}<p>${anomaly}</p>`;
+    const scope = scoped ? '<p><strong>Custom polygon</strong> · totals use the retrieved extracts clipped to the drawn area.</p>' : '';
+    byId('readout').innerHTML = `<h2>${esc(site.regions[filters.region][0])} · ${row.item.month}</h2><p><strong>${number(row.value)}</strong> ${esc(labelFor(detail))}</p><p>${esc(row.source || 'Selected series unavailable')} · ${esc(row.composition || 'n/a')} · ${coverageLabel(row)}</p><p>${applicability}</p>${scope}${result}<p>${anomaly}</p>`;
     const coverage = [];
     for (const platform of platformNames) {
         for (const product of ['sp', 'nrt']) {
@@ -214,47 +213,155 @@ function compare() {
 }
 
 function urlFor(region) {
-    return '/?' + new URLSearchParams({...filters,...periods,region});
+    return '/?' + new URLSearchParams({...filters,...periods,region,panel});
 }
 function ringPath(ring) {
     return ring.map(([lon,lat], i) => `${i ? 'L' : 'M'}${(lon + 180).toFixed(2)} ${(85 - lat).toFixed(2)}`).join('') + 'Z';
 }
 function renderMap() {
     const revision = ++overviewVersion;
-    byId('map-note').textContent = filters.series === 'reference' ? 'Regions can use different evaluated metrics. Marker color is relative to each region’s own series.' : 'Marker color is relative to each region’s own series for the selected platform and product.';
     byId('region-list').innerHTML = Object.entries(site.regions).map(([id,[name]]) =>
         `<li><button data-region="${id}" aria-pressed="${filters.region === id}">${esc(name)}</button></li>`).join('');
     const selection = {...filters};
-    regionResults ??= Promise.all(Object.keys(site.regions).map(async id => [id, await json(`${base}${id}.json`)])).catch(error => {
-        regionResults = null;
-        throw error;
-    });
     geography ??= json('/assets/local-geography.json').then(data => data.countries.features.map(({geometry}) => {
         const polys = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
         return polys.map(poly => poly.map(ringPath).join('')).join('');
     })).catch(() => { geography = null; return []; });
-    Promise.all([regionResults, geography]).then(([datasets, paths]) => {
+    geography.then(paths => {
         if (revision !== overviewVersion) return;
-        const markers = datasets.map(([id, data]) => {
-            const [name, lon, lat] = site.regions[id];
-            const rows = viewMonths(data, selection);
-            const row = rows.find(entry => entry.item.month === selection.month);
-            const shade = color(row, Math.max(0,...rows.map(entry => entry.value ?? 0))).background;
-            return `<a href="${esc(urlFor(id))}" data-region="${id}" aria-label="${esc(name + ' · ' + describe(row))}" ${id === selection.region ? 'aria-current="true"' : ''}><circle cx="${lon + 180}" cy="${85 - lat}" r="4" fill="${shade}"><title>${esc(name + ' · ' + describe(row))}</title></circle></a>`;
+        const outlines = Object.keys(site.regions).map(id => {
+            const [w,s,e,n] = regionBounds[id];
+            const name = site.regions[id][0];
+            const outline = `<rect x="${w+180}" y="${85-n}" width="${e-w}" height="${n-s}"/>`;
+            return `<a href="${esc(urlFor(id))}" data-region="${id}" aria-label="${esc(name)}" ${id === selection.region ? 'aria-current="true"' : ''}>${outline}<title>${esc(name)}</title></a>`;
         }).join('');
-        byId('overview').innerHTML = `<div class="map"><svg viewBox="0 0 360 170" aria-label="Map of study areas" role="group">${paths.map(path => `<path class="land" fill-rule="evenodd" d="${path}"/>`).join('')}${markers}</svg><small>Base geography: Natural Earth. Markers indicate study locations.</small></div>`;
+        byId('overview').innerHTML = `<div class="map"><svg viewBox="0 0 360 170" aria-label="Map of study areas" role="group">${paths.map(path => `<path class="land" fill-rule="evenodd" d="${path}"/>`).join('')}${outlines}</svg><small>Natural Earth · Backfill study rectangles</small></div>`;
     }).catch(() => {
         if (revision === overviewVersion) byId('overview').textContent = 'Map unavailable. Use the region list.';
     });
 }
 
+function activePanel() {
+    byId('encoding').closest('label').hidden = panel !== 'calendar';
+    for (const node of document.querySelectorAll('[data-view]')) node.hidden = node.dataset.view !== panel;
+    for (const node of document.querySelectorAll('[data-panel]')) node.setAttribute('aria-pressed', String(node.dataset.panel === panel));
+}
+
+function renderSpatialSelection() {
+    if (panel !== 'map' || !detail) return;
+    const scopeMonth = byId('spatial-layer').value === 'difference' ? periods.b1 : filters.month;
+    const row = series.find(item => item.item.month === scopeMonth);
+    const platforms = filters.series !== 'reference' ? [filters.series] :
+        row?.band ? ['Suomi-NPP'] : row?.composition ? row.composition.split('+') : [];
+    const [w,s,e,n] = regionBounds[filters.region];
+    const custom = Boolean(spatial.geometryFor(filters.region));
+    byId('map-note').textContent = site.regions[filters.region][0] + ' · ' + (custom ? 'user polygon within ' : '') +
+        'backfill study bounds ('+[w,s,e,n].join(', ')+')';
+    spatial.renderSpatial({
+        region:filters.region,month:filters.month,bounds:regionBounds[filters.region],
+        day:spatialDay,periods,platforms,product:filters.series === 'reference' ? 'sp' : filters.product,
+        comparison:byId('spatial-viirs').value,partialMonth:site.end,
+        metric:filters.series === 'reference' ? detail.selection?.metric ?? 'n' : filters.metric,
+    }, updateScope);
+}
+
+async function renderRegComparison() {
+    const target = byId('regional-comparison'), revision = ++forecastVersion;
+    const selection = {...filters};
+    const chosenMetric = filters.series === 'reference' ? detail.selection?.metric ?? 'n' : filters.metric;
+    target.textContent = 'Loading study areas.';
+    try {
+        const result = await Promise.all(Object.keys(site.regions).map(async id => [id, await json(base+id+'.json')]));
+        if (revision !== forecastVersion) return;
+        const density = byId('regional-unit').value === 'density';
+        const yearly = byId('regional-period').value === 'year';
+        const selectedYear = selection.month.slice(0,4);
+        const densityFmt = new Intl.NumberFormat('en',{maximumSignificantDigits:4});
+        const rows = result.map(([id,data]) => {
+            const comparable = selection.series !== 'reference' || (data.selection?.metric ?? 'n') === chosenMetric;
+            const [w,s,e,n] = regionBounds[id], radians = Math.PI/180;
+            const area = 6371**2*(e-w)*radians*(Math.sin(n*radians)-Math.sin(s*radians));
+            const seriesByRegion = viewMonths(data,selection);
+            const raw = seriesByRegion.find(item => item.item.month === selection.month);
+            const year = yearly ? summarizeYears(seriesByRegion).find(item => item.year === selectedYear) : null;
+            const value = yearly ? year?.total : raw?.value;
+            const label = yearly ? (year?.present ?? 0)+' months supplied' : raw?.source || 'Unavailable';
+            return {name:site.regions[id][0], value:comparable && value != null ? value/(density ? area : 1) : null,
+                label:comparable ? label : 'Different evaluation metric'};
+        }).sort((a,b) => (b.value ?? -1)-(a.value ?? -1));
+        const max = Math.max(1e-9,...rows.map(row => row.value ?? 0));
+        const units = metricLabels[chosenMetric] + (density ? ' per km² of study rectangle' : '');
+        target.innerHTML = '<p>'+esc((yearly ? selectedYear : selection.month)+' · '+units)+'. Reference regions with different metrics are excluded.</p>'+
+            table(['Region','Relative magnitude','Value','Coverage or source'], rows.map(row => [row.name,'', density && row.value != null ? densityFmt.format(row.value) : number(row.value),row.label]));
+        target.querySelectorAll('tbody tr').forEach((node,i) => {
+            const row = rows[i];
+            if (row.value == null) return;
+            const meter = document.createElement('meter');
+            meter.min = 0; meter.max = max; meter.value = row.value;
+            meter.setAttribute('aria-label',row.name+' '+number(row.value));
+            node.cells[1].append(meter);
+        });
+    } catch (error) { if (revision === forecastVersion) target.textContent = error.message; }
+}
+
+function renderTemporal() {
+    if (panel !== 'trends') return;
+    const year = filters.month.slice(0,4), region = filters.region;
+    byId('temporal-analysis').innerHTML = drawAnalytics(series,year,table);
+    if (scoped) {
+        byId('forecast-view').textContent = 'Forecast evaluation applies to full study regions only.';
+        byId('regional-comparison').textContent = 'Clear the user polygon to compare entire study regions.';
+        ++forecastVersion;
+        return;
+    }
+    renderRegComparison();
+    json(base+'forecasts.json').then(data => {
+        if (region === filters.region && !scoped) byId('forecast-view').innerHTML = forecastTable(data.regions[region],table);
+    }).catch(error => {if (region === filters.region) byId('forecast-view').textContent = error.message;});
+}
+
+async function updateScope() {
+    const version = ++scopeVersion;
+    const region = filters.region;
+    const polygon = spatial.geometryFor(region);
+    scoped = polygon ? {polygon, months:{}} : null;
+    if (polygon) {
+        byId('export').disabled = true;
+        byId('export-month').disabled = true;
+        if (filters.series === 'reference') filters.series = 'Terra';
+        const key = JSON.stringify([region,polygon,filters.series,filters.product]);
+        byId('load-status').textContent = 'Recomputing the series inside the user polygon.';
+        if (!aoiResults.has(key)) {
+            if (aoiResults.size >= 8) aoiResults.delete(aoiResults.keys().next().value);
+            aoiResults.set(key,spatial.clippedMonths(region,polygon,filters.product,filters.series).catch(error => {
+                aoiResults.delete(key);
+                throw error;
+            }));
+        }
+        try {
+            const months = await aoiResults.get(key);
+            if (version !== scopeVersion || region !== filters.region) return;
+            scoped.months = months;
+        } catch (error) {
+            if (version !== scopeVersion) return;
+            scoped.error = error.message;
+        }
+    }
+    syncControls();
+    setAddress();
+    showRows();
+    byId('export').disabled = Boolean(scoped?.error);
+    byId('export-month').disabled = Boolean(scoped?.error);
+    byId('load-status').textContent = scoped?.error ?? '';
+}
+
 function csvValue(value) { return '"' + String(value ?? '').replaceAll('"','""') + '"'; }
 function exportCSV(selectedOnly = false) {
-    const header = ['month_utc','region','selected_series','metric','value','lo80','hi80','source','modis_composition','coverage','baseline_ratio','baseline_n','sp_platform_counts_and_frp_sum','nrt_platform_counts_and_frp_sum'];
+    const header = ['month_utc','region','selected_series','metric','value','lo80','hi80','source','modis_composition','coverage','baseline_ratio','baseline_n','sp_platform_counts_and_frp_sum','nrt_platform_counts_and_frp_sum','area_geojson','spatial_source_sha256'];
     const rows = series.filter(row => !selectedOnly || row.item.month === filters.month).map(row => [
         row.item.month, filters.region, filters.series, filters.series === 'reference' ? (detail.selection?.metric ?? 'n') : filters.metric,
         row.value,row.band?.[0],row.band?.[1],row.source,row.composition,coverageLabel(row),row.anomaly,row.baselineN,
-        JSON.stringify(row.item.sp),JSON.stringify(row.item.nrt)
+        JSON.stringify(row.item.sp),JSON.stringify(row.item.nrt), scoped ? JSON.stringify(scoped.polygon) : null, row.item.spatialHash
     ]);
     const blob = new Blob([[header,...rows].map(line => line.map(csvValue).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
     const url = URL.createObjectURL(blob);
@@ -301,16 +408,24 @@ async function validation() {
 }
 
 function showRows(restoreFocus = false) {
-    series = viewMonths(detail);
+    const displayedDetail = !scoped ? detail : {...detail,months:detail.months.map(item => {
+        const extract = scoped.months[item.month];
+        const product = filters.product;
+        return {month:item.month,coverage:item.coverage,sp:{},nrt:{},spatialHash:extract?.sha256,
+            [product]:extract?.count != null ? {[filters.series]:[extract.count,extract.frp]} : {}};
+    })};
+    series = viewMonths(displayedDetail);
     const row = series.find(record => record.item.month === filters.month);
     drawReadout(row);
     drawCalendar();
     drawTrend();
     compare();
-    renderMap();
+    activePanel();
+    if (panel === 'map') {renderMap(); renderSpatialSelection();}
+    renderTemporal();
     const observation = site.regions[filters.region][3];
     const link = byId('observations');
-    link.textContent = observation ? 'Open observation maps' : 'Open Pantanal observation case';
+    link.textContent = observation ? 'Legacy observations · different study boundary' : 'Legacy Pantanal observations · different region';
     link.href = '/explore?' + new URLSearchParams({region: observation || 'pantanal', ...(observation && filters.month >= '2020-01' && filters.month <= '2026-07' ? {month:filters.month} : {})});
     if (restoreFocus) byId('calendar').querySelector('[aria-pressed="true"]')?.focus();
 }
@@ -328,15 +443,17 @@ function syncControls() {
 let renderId = 0;
 async function loadRegion() {
     const revision = ++renderId;
+    ++scopeVersion;
     byId('load-status').textContent = 'Loading the regional calendar.';
     byId('retry').hidden = true;
     try {
         const data = await json(base + filters.region + '.json');
         if (revision !== renderId) return;
         detail = data;
-        syncControls();
-        showRows();
+        spatial.initializeArea(filters.region,regionBounds[filters.region]);
         byId('calendar-view').hidden = false; byId('preview').hidden = true;
+        await updateScope();
+        if (revision !== renderId) return;
         byId('load-status').textContent = '';
         if (byId('validation-toggle').open) validation();
         setAddress();
@@ -350,6 +467,7 @@ async function loadRegion() {
 
 function selectDate(date) {
     filters.month = date;
+    spatialDay = null;
     syncControls();
     setAddress();
     showRows(true);
@@ -366,13 +484,17 @@ function bindCalendar() {
         const {name,value} = event.target;
         if (name === 'month' && !validMonth(value)) { event.target.value = filters.month; return; }
         filters[name] = value;
+        if (name === 'region' || name === 'month') spatialDay = null;
         if (name === 'region') loadRegion();
-        else { syncControls(); setAddress(); showRows(); }
+        else updateScope();
     };
     byId('reset').onclick = () => {
         history.replaceState(null, '', '/');
         filters = getFilters();
         periods = readPeriods();
+        panel = 'map';
+        spatialDay = null;
+        spatial.resetArea(filters.region);
         loadRegion();
     };
     const changeRegion = event => {
@@ -380,6 +502,7 @@ function bindCalendar() {
         if (!target || event.ctrlKey || event.metaKey) return;
         event.preventDefault();
         filters.region = target.dataset.region;
+        spatialDay = null;
         loadRegion();
     };
     byId('region-list').onclick = changeRegion;
@@ -403,6 +526,7 @@ function bindCalendar() {
         periods[event.target.name] = event.target.value;
         setAddress();
         compare();
+        renderSpatialSelection();
     };
     byId('validation-toggle').ontoggle = () => { if (byId('validation-toggle').open) validation(); };
     byId('trend-table').parentElement.ontoggle = () => {
@@ -410,6 +534,28 @@ function bindCalendar() {
     };
     byId('export').onclick = () => exportCSV();
     byId('export-month').onclick = () => exportCSV(true);
+    byId('regional-unit').onchange = renderRegComparison;
+    byId('regional-period').onchange = renderRegComparison;
+    for (const button of document.querySelectorAll('[data-panel]')) button.onclick = () => {
+        panel = button.dataset.panel;
+        setAddress();
+        showRows();
+    };
+    spatial.bindSpatial(renderSpatialSelection, entry => {
+        filters.region = entry.region;
+        filters.month = entry.month;
+        spatialDay = null;
+        const source = entry.region === 'chilecito' && entry.products.includes('NOAA-20:nrt') ? 'NOAA-20:nrt' :
+            entry.products.find(product => product === 'Terra:sp') ?? entry.products[0];
+        if (source) [filters.series,filters.product] = source.split(':');
+        loadRegion();
+    }, date => {
+        spatialDay = date;
+        if (date) filters.month = date.slice(0,7);
+        syncControls();
+        setAddress();
+        showRows();
+    });
 }
 
 function pageHeading(title, description) {
@@ -484,12 +630,20 @@ async function renderPitchChart() {
 
 async function start() {
     byId('retry').hidden = true;
+    for (const link of document.querySelectorAll('.mast nav a')) {
+        if (link.pathname === location.pathname) link.setAttribute('aria-current','page');
+    }
     try {
         site = await json(base + 'site_data.json');
         const route = location.pathname.replace(/\/+$/, '');
         const page = {'/pitch':'pitch','/demo':'demo','/methods':'methods'}[route];
         if (page) { byId('preview').hidden = true; renderEditorial(page); return; }
+        [regionBounds,spatial] = await Promise.all([json(base+'regions.json'),import('./spatial-explorer.mjs')]);
+        const chosen = new URLSearchParams(location.search).get('panel');
+        panel = panels.includes(chosen) ? chosen : 'map';
         filters = getFilters();
+        const day = new URLSearchParams(location.search).get('day');
+        if (/^\d{4}-\d{2}-\d{2}$/.test(day) && day.startsWith(filters.month)) spatialDay = day;
         periods = readPeriods();
         bindCalendar();
         byId('retry').onclick = loadRegion;
