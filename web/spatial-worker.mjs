@@ -1,9 +1,9 @@
-import {analyzePoints,mergeSpatialResults} from './spatial-analysis.mjs';
+import {analyzeGrid,analyzePoints,mergeSpatialResults} from './spatial-analysis.mjs';
 
 const cached = new Map();
 
 async function load(entry) {
-    if (!/^[a-z_]+-\d{4}-\d{2}(?:-w\d{2})?\.json\.gz$/.test(entry.file) || !/^[0-9a-f]{64}$/.test(entry.sha256)) {
+    if (!/^[a-z_]+-\d{4}-\d{2}(?:-w\d{2}|-grid)?\.json\.gz$/.test(entry.file) || !/^[0-9a-f]{64}$/.test(entry.sha256)) {
         throw new Error('Invalid observation manifest.');
     }
     if (!cached.has(entry.sha256)) {
@@ -23,6 +23,10 @@ async function load(entry) {
 }
 
 async function analyze(entry,geometry,options) {
+    if (entry.kind === 'grid') {
+        if (geometry || options.day) throw new Error('Custom polygons and daily counts require a point extract.');
+        return analyzeGrid((await load(entry)).cells,options);
+    }
     if (!entry.shards) return analyzePoints((await load(entry)).points,geometry,options);
     const results = [];
     for (const shard of entry.shards) results.push(analyzePoints((await load(shard)).points,geometry,options));

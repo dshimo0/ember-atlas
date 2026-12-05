@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Ember Atlas challenge brief and deliverables for NASA Space Apps 2026 in São Paulo.">
+<title>Challenge &amp; deliverables · Ember Atlas</title>
+<link rel="icon" href="/ember.svg">
+<link rel="stylesheet" href="/monthly.css">
+<link rel="stylesheet" href="/brand.css">
+<link rel="stylesheet" href="/challenge.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><a class="ember-wordmark" href="/" aria-label="Ember Atlas">EMBER<span>ATLAS</span></a><nav aria-label="Main navigation"><a href="/">Explore</a><a href="/demo">Demo</a><a href="/pitch">Pitch</a><a href="/methods">Methods</a><a href="/challenge/" aria-current="page">Challenge</a><a href="/about">About</a></nav></header>
+<main id="main">
+<section class="challenge-hero">
+  <div>
+    <p class="event-label">Independent entry · São Paulo, Brazil · 2026</p>
+    <h1>Harmonization of MODIS and VIIRS Hot Spots</h1>
+    <p>Build a web app that combines active-fire hotspot records into a calendar for a selected area. The calendar should help users see seasonal patterns, unusual activity and critical periods across records from the two sensors.</p>
+    <div class="challenge-actions">
+      <a class="challenge-team-link" href="https://www.spaceappschallenge.org/2026/find-a-team/ember-atlas1/">View the Ember Atlas team <span aria-hidden="true">→</span></a>
+      <a href="https://www.spaceappschallenge.org/2026/challenges/modis-and-viirs-hot-spots/">Official challenge brief</a>
+    </div>
+  </div>
+  <aside class="challenge-emblem" aria-label="Ember Atlas team">
+    <img src="/assets/ember-atlas-team-emblem.png" width="1254" height="1254" alt="Ember Atlas team emblem">
+  </aside>
+</section>
+<div class="challenge-event">
+  <img src="/assets/space-apps-default.png" width="1184" height="440" alt="NASA International Space Apps Challenge">
+  <p>The Next Frontier<br><time datetime="2026-11-14">November 14</time>–<time datetime="2026-11-15">15, 2026</time></p>
+</div>
+<section class="challenge-response" aria-labelledby="response-title">
+  <h2 id="response-title">Why harmonize the record?</h2>
+  <p>FIRMS carries MODIS Terra records from November 2000 and Suomi-NPP VIIRS records from January 2012. As observing missions transition to VIIRS, the earlier MODIS years remain the historical baseline. We use months observed by both instruments to evaluate how well VIIRS can continue that baseline. Pixel size, sensitivity and overpass time affect what each instrument reports. <a href="https://firms.modaps.eosdis.nasa.gov/content/active_fire/">FIRMS archive dates</a></p>
+  <h2>Challenge requirements and our evidence</h2>
+  <ul class="challenge-checks">
+    <li><span class="check-status">✓ Delivered</span><div><h3>Burning activity calendar</h3><p>Explore a month-by-year calendar of reported hotspots with platform, processing class and missing coverage visible.</p><a href="/?panel=calendar">Open the calendar</a></div></li>
+    <li><span class="check-status">✓ Delivered</span><div><h3>Historical patterns, unusual months and critical periods</h3><p>Compare seasons, same-month anomalies, annual totals and two like-for-like periods.</p><a href="/?panel=trends">Open Trends</a></div></li>
+    <li><span class="check-status">✓ Delivered</span><div><h3>Selected area of interest</h3><p>Choose a study rectangle from the world map or region selector. Draw or import a polygon for months with matching geolocated points.</p><a href="/?panel=map#map-title">Open the map</a></div></li>
+    <li><span class="check-status">✓ Calendar + replay</span><div><h3>Harmonized MODIS and VIIRS records</h3><p>The MODIS-reference calendar spans the supplied archive and identifies each observation or conversion. The sensor bridge exposes matched data, conversion factors and test results for Suomi-NPP and NOAA-20 where paired coverage supports evaluation. The separate NRT track shows recent availability.</p><a href="/pitch#sensor-bridge">Open the bridge and download the matched CSV</a></div></li>
+  </ul>
+  <p><a href="https://www.spaceappschallenge.org/2026/challenges/modis-and-viirs-hot-spots/">Official NASA Space Apps challenge brief</a></p>
+  <h2>Marina’s briefing and how we addressed it</h2>
+  <p>The timestamps come from the project’s review of the supplied transcript. <a href="https://www.youtube.com/watch?v=tEPHsiZtuvk">Briefing video</a></p>
+  <ul class="challenge-checks">
+    <li><span class="check-status">✓ Delivered</span><div><h3>Seasonal trends, anomalies and same-month history <small>1:12–1:32</small></h3><p>Calendar anomaly mode and seasonal ranges show the baseline and its sample size.</p><a href="/?panel=calendar&amp;encoding=anomaly">Explore anomalies</a></div></li>
+    <li><span class="check-status">✓ Delivered</span><div><h3>Locate activity during an event <small>1:49–2:21</small></h3><p>Inspect retrieved detections in the map and day view. Burned area needs a separate product.</p><a href="/?region=pantanal&amp;month=2024-09&amp;panel=map">Open the Pantanal case</a></div></li>
+    <li><span class="check-status">✓ Comparison tools</span><div><h3>Account for differences between instruments <small>2:28–2:51</small></h3><p>Inspect overlap and occupied cell-days on a shared UTC grid. Compare counts and summed FRP separately in the sensor bridge. Usable coverage and overpass timing still influence the measurements.</p><a href="/?panel=map">Open the spatial comparison</a> · <a href="/pitch#sensor-bridge">Compare the monthly sensors</a></div></li>
+    <li><span class="check-status">✓ History + coverage</span><div><h3>Preserve history across the transition <small>3:00–3:38</small></h3><p>Trace monthly MODIS observations, supported VIIRS conversions and unfilled months across the historical record. The coverage chart marks recent NRT separately from the SP bridge.</p><a href="/pitch#sensor-bridge">Inspect coverage by study area</a> · <a href="/demo">Follow the transition</a></div></li>
+    <li><span class="check-status">✓ Benchmarks + CSV</span><div><h3>Check whether patterns are comparable <small>3:51–4:07</small></h3><p>Compare raw and converted errors on the same months held out from training. The results include errors, peak bias and predictor-range checks, including cases where conversion worsened the fit.</p><a href="/pitch#sensor-bridge">Open the temporal test results</a></div></li>
+    <li><span class="check-status">✓ Delivered</span><div><h3>Explore region and date, inspect history, export <small>4:16–4:40</small></h3><p>Region and month selections synchronize the explorer. CSV exports preserve the selected series and source context.</p><a href="/?panel=calendar">Choose a region and date</a></div></li>
+  </ul>
+</section>
+<section aria-labelledby="deliverables-title">
+  <h2 id="deliverables-title">Project deliverables</h2>
+  <div class="challenge-grid">
+    <article><h3>Interactive explorer</h3><p>Map, calendar, trends, polygon tools and selected-area CSV exports.</p><a href="/">Open Explore →</a></article>
+    <article><h3>Guided demo</h3><p>Walk through Chilecito, the Pantanal and the sensor comparison.</p><a href="/demo">Start the demo →</a><br><a href="/demo.mp4">Watch the 30-second demo (MP4)</a></article>
+    <article><h3>Pitch</h3><p>What the project measures and how the sensor estimates were evaluated.</p><a href="/pitch">Open the pitch →</a><br><a href="/assets/ember-atlas-pitch.pdf" download>Earlier presentation (PDF)</a></article>
+    <article><h3>Scientific methods</h3><p>Source products, metrics, calibration, uncertainty and limits.</p><a href="/methods">Read the methods →</a></article>
+    <article><h3>Data and verification</h3><p>Monthly source coverage, spatial extracts and validation results.</p><a href="/data/monthly/coverage-manifest.json" download>Coverage manifest</a><br><a href="/data/spatial/index.json" download>Spatial inventory</a><br><a href="/data/monthly/validation.json" download>Validation results</a></article>
+    <article><h3>Source code</h3><p>Implementation, methodology and reproducibility notes.</p><a href="https://github.com/dshimo0/ember-atlas/tree/work">Open the repository →</a></article>
+  </div>
+</section>
+</main>
+<footer><span>Ember Atlas · Diego Shimohama</span><a href="/about">About</a><a href="https://www.spaceappschallenge.org/brand/">Event brand guidelines</a><a href="/credits.html">Project credits</a></footer>
+<script type="module" src="/presentation.mjs"></script>
+</body>
+</html>

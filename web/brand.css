@@ -9,3 +9,17 @@ header:is(.mast,.masthead)>nav>a[aria-current=page]{box-shadow:inset 0 -2px #eaf
 header:is(.mast,.masthead) a:focus-visible{outline:2px solid #eaf852;outline-offset:2px}
 @media(max-width:580px){header:is(.mast,.masthead){justify-content:flex-start}header:is(.mast,.masthead)>nav>a{padding:.15rem .45rem;font-size:.85rem}}
 .legacy-boundary-note{margin:0;padding:.65rem max(1rem,calc((100% - 72rem)/2));font-size:.85rem;border-bottom:1px solid #9b9b83}
+
+/* Keep the supplied team artwork intact and clip the black surround at display time. */
+:root{--team-emblem-cutout:polygon(50% 1.35%,53% 2.12%,70% 11.8%,82% 21%,93% 37%,97% 51%,98% 72%,98% 82%,96.5% 86.5%,91% 91.2%,81% 95%,69% 97.5%,58% 98.6%,42% 98.6%,30% 97.4%,18% 95%,9% 91.3%,4% 87%,1.8% 83%,1.5% 79%,3.5% 63%,6.8% 46%,11% 35%,16% 24%,24% 17%,35% 9.5%,47% 2.15%)}
+header .ember-wordmark::before{content:"";display:block;width:2.35rem;height:2.35rem;flex:none;margin-right:.15rem;background:center/contain no-repeat url('/assets/ember-atlas-team-emblem.png');clip-path:var(--team-emblem-cutout)}
+
+header:is(.mast,.masthead){height:auto;min-height:64px}
+.display-preferences{display:flex;align-items:center;gap:.42rem;margin-left:auto}
+.display-preferences button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:.33rem .53rem;border:1px solid #507092;border-radius:.36rem;background:#162b46;color:#f5f7ff;line-height:1.15;font-size:.84rem;cursor:pointer}
+.language-segment{display:flex;gap:.14rem;padding:.13rem;border:1px solid #507092;border-radius:.45rem}
+.language-segment button{border-color:transparent;background:transparent;min-height:36px}
+.language-segment button[aria-pressed=true]{color:#0b1830;background:#eaf852}
+.display-preferences button:focus-visible{outline:2px solid #eaf852;outline-offset:2px}
+@media(max-width:900px){header:is(.mast,.masthead){flex-wrap:wrap;gap:.22rem .65rem}header:is(.mast,.masthead)>nav{order:3;width:100%}}
+@media(max-width:390px){header .ember-wordmark{font-size:1.15rem}header .ember-wordmark::before{width:1.8rem;height:1.8rem}.display-preferences button{padding-inline:.37rem;font-size:.75rem}}

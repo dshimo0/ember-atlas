@@ -7,6 +7,7 @@ build/
 *.zip
 
 # New FIRMS inputs are preserved byte-for-byte in data/source-archives/.
+/backfill/data/monthly-expansion/
 /data/history/
 /data/regions/
 
@@ -14,3 +15,9 @@ build/
 
 /data/expansion-progress.json
 /data/shared-acquisition-progress.json
+
+# Local scratch and regenerable outputs (cleanup 2026-12-05)
+/backfill/out/
+/backfill/docs/
+/backfill/explore.py
+/web/demo.mp4

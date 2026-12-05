@@ -5,3 +5,6 @@
 @media(max-width:690px){main{padding-top:1rem}.controls{position:static;gap:.5rem}.controls label{flex:1 1 8rem}.controls select,.controls input{min-width:0;width:100%}.mast nav{gap:.15rem .75rem}.mast,.controls{align-items:center}td,th{padding:.35rem}.chart text{font-size:18px}}
 
 #calendar-scroll{max-height:31rem;overscroll-behavior:contain}#calendar thead{position:sticky;top:0;z-index:1;background:var(--panel)}.map svg{max-height:27rem}.editorial-steps li:first-child{border-left:4px solid var(--warm);padding:.5rem 1rem;background:var(--panel)}
+
+html[data-theme=light]{color-scheme:light;--bg:#f8f6f2;--panel:#fffefa;--text:#25201b;--muted:#554e44;--line:#bcb2a5;--accent:#763717;--focus:#005f93;--miss:#e0ddd7;--land:#d5d2c4;--warm:#9e411f;--cool:#23668b}
+html[data-theme=dark]{color-scheme:dark;--bg:#0d1421;--panel:#151f2e;--text:#eef3fb;--muted:#b9c8da;--line:#556880;--accent:#eaf852;--focus:#9ee6ff;--miss:#404d60;--land:#35434a;--warm:#ffa46b;--cool:#92d8ee}

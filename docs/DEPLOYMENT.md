@@ -32,7 +32,7 @@ The signed-out suite checks all eight SP and NRT presets on desktop and touch-en
 
 HTTPS and hostnames use the system CA store. Chromium in this Cloud proxy uses only independently system-validated leaf-key pins, never a global certificate bypass; production has no such flags. The production alias is verified anonymously even if unique preview deployment URLs use provider authentication.
 
-The actual 30-second silent recording is at `/assets/workflow-capture.mp4`; the nine-page PDF is `/assets/ember-atlas-pitch.pdf`. Neither establishes official demonstration-format acceptance. Current guide, eligibility, human roster/rehearsal, terms and final submission remain Team Owner actions.
+The narrated, captioned 30-second demo is at `/demo.mp4`. The earlier silent recording remains at `/assets/workflow-capture.mp4`; the nine-page PDF is `/assets/ember-atlas-pitch.pdf`. Neither establishes official demonstration-format acceptance. Current guide, eligibility, human roster/rehearsal, terms and final submission remain Team Owner actions.
 
 ## Selective reproducible update
 

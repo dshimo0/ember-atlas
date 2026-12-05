@@ -5,7 +5,7 @@ English static application with shared Explore, Guided demo, Pitch and Methods &
 | ID | Acceptance criterion |
 | --- | --- |
 | P1 Presets | Explore and /demo list Pantanal, Southern Amazon, Cerrado, Gran Chaco, California, Southeastern Australia, Iberian Peninsula and Siberia in that order. Default to Pantanal and September 2024. |
-| P2 Scope | Display actual dataset/product coverage, processing class, UTC window, retrieval time and explicit rectangle extent. Selected geography is called a study area, not an official biome. |
+| P2 Scope | Display actual dataset/product coverage, processing class, UTC window, retrieval time and explicit rectangle extent. Selected geography is called a study area, not an official biome. The monthly readout shows the source series, UTC month and whether the extent is the study rectangle or a custom polygon next to the metric. |
 | P3 Calendar | Reference-scale sensor-transition replay is the primary Pantanal view. Raw comparison and adjusted-only views remain available; unsupported region/processing/mask disables adjustment. Month selection synchronizes map, comparison, context and exports. |
 | P4 Replay | Show January 2023 scenario cutoff and selected month source/adjustment. Reveal observed holdout MODIS with a separate toggle. Per-month source and adjustment appear in calendar/table/CSV. |
 | P5 History | Earlier complete matched-domain baseline years, n and values are inspectable. Full available MODIS archive can be selected; missing retrieval is distinct from zero and not converted to calibrated history. |
@@ -28,7 +28,7 @@ Source flags are one click from the selected comparison and present in observati
 
 ## About the team
 
-`/about` identifies Diego Shimohama as the sole creator, as confirmed by the owner. Main navigation and the final pitch section link to it. The creator card links to the owner-provided personal website, https://dshimo.vercel.app/, alongside GitHub and the project repository. The page has direct-load/refresh support, keyboard-accessible links, responsive layout and source/data credits. It makes no claim of additional members, credentials, partners or NASA affiliation. About content remains readable without JavaScript or loading analytical snapshots. Adding a supplied visual requires its original accessible asset; no substitute logo or portrait is fabricated.
+`/about` identifies Diego Shimohama as the sole creator, as confirmed by the owner. Main navigation and the final pitch section link to it. The creator card links to the owner-provided personal website, https://dshimo.vercel.app/, alongside GitHub and the project repository. The page has direct-load/refresh support, keyboard-accessible links, responsive layout and source/data credits. It makes no claim of additional members, credentials, partners or NASA affiliation. About content remains readable without JavaScript or loading analytical snapshots. The About page uses the supplied creator portrait, the shared Ember Atlas wordmark and a responsive layout. It describes the current explorer and identifies the earlier observation atlas boundaries.
 
 ## P0/P1 experience redesign
 
@@ -63,3 +63,31 @@ Explore and Guided demo prioritize the selected month, takeaway and monthly cale
 ## Discover / Explore architecture
 
 [Spec 008](008-discover-explore.md) supersedes prior landing placement and guide/pitch counts. Discover occupies `/`; the map-first dashboard lives at `/explore`, with four guide scenes and seven pitch frames. Scientific publication gates remain unchanged.
+
+The Challenge page describes the official brief, identifies the independent São Paulo entry, and links to deliverables and verification artifacts. It shows the supplied Ember Atlas team emblem and links to the team page. The event section uses the unmodified horizontal logo from the official brand package.
+
+### Experimental offline preview
+
+The standalone backfill preview preserves the archived calendar and CSV. It adds a monthly barcode with annual totals, a seasonal clock and a harmonized-to-Aqua ratio grid. All three update with the selected region. Aqua totals group all supplied product and day/night rows. The ratio grid distinguishes a missing Aqua row from an explicit zero. The preview uses archived exploratory results and is gated from publication.
+
+### Explorer controls and challenge evidence
+
+Map base, overlay and metric are available on the map as visible controls. Explain density as the cell value divided by its surface area. Hide inactive measures in sensor-overlap mode. Pair the numbered overview markers with the study-area cards. Spatial extracts, daily heatmaps, coverage and model tables remain visible under descriptive headings. Trend charts identify the units and scales, with exact values in visible tables. The Challenge page links the official brief and the supplied transcript's timestamped requirements to the corresponding interface and evaluation, including scope limits.
+
+
+### Sensor bridge delivery
+
+The Challenge page links to the all-region bridge at /pitch#sensor-bridge. It shows observed and converted standard-processing months, missing reference months and the separate NRT track. The fixed temporal replay compares Suomi-NPP and NOAA-20 with Terra plus Aqua, reports errors before and after conversion on identical later months, and exposes per-region CSVs. Regenerate using python scripts/build_sensor_bridge.py under the protocol in docs/sensor_bridge_protocol.md. The release retains the reference calendar's existing publication guards.
+
+
+### Spatial overview and date legends
+
+Explore presents a local Blue Marble basemap with the original study rectangles. The world hotspot layer displays occupied 0.25° cells from reconciled spatial extracts for the selected UTC month and product, across supplied satellite platforms. It marks cell presence, with duplicates across rectangles collapsed, and shows the number of study areas with extract rows. Missing spatial extracts leave the layer empty. Rebuild the layer with python scripts/build_world_overview.py. Recenter fits a saved study polygon when present and the study rectangle otherwise.
+
+The daily month grid, weekday × local solar time table and annual day grid show labeled numeric color bands. A square in the annual grid is one UTC date. Hatched cells indicate no confirmed value in the retrieved data. The monthly day tiles display the reported detection count independently of the selected map metric.
+
+World basemap: NASA Earth Observatory, Blue Marble Next Generation with topography and bathymetry, September 2004 composite. Downsampled from 5400×2700 to 2700×1350 for delivery. WGS84 longitude/latitude image extent is −180° to 180° and −90° to 90°. Source [NASA JPEG](https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/september/world.topo.bathy.200409.3x5400x2700.jpg). Local JPEG SHA-256 d132965090cfe5efab7cb7fc20300ddb283dbc461b448a1d19c23edb071d2df1.
+
+The Map view keeps Study region, Month and Choose on world map visible in the map workspace on desktop and mobile. The world map shortcut opens the geographic selector for the study rectangles. More filters reveals Series, Product, Metric, Reset and mapped dates for the current region, and closes with Escape or an outside click. Selecting a mapped date or a study-area marker preserves the page scroll. Calendar and Trends use the same filter controls above their content. All public pages share the primary navigation and display preferences. The Challenge and Demo pages link to the narrated 30-second video at /demo.mp4.
+
+The production homepage / opens the monthly Explorer. The earlier introductory page is served at /discover, with /index.html kept as a compatibility URL.

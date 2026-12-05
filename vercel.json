@@ -11,11 +11,19 @@
     },
     {
       "source": "/discover",
-      "destination": "/index.html"
+      "destination": "/discover.html"
+    },
+    {
+      "source": "/index.html",
+      "destination": "/discover.html"
     },
     {
       "source": "/explore",
       "destination": "/workspace.html"
+    },
+    {
+      "source": "/challenge",
+      "destination": "/challenge/index.html"
     },
     {
       "source": "/about",

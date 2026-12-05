@@ -1,0 +1,25 @@
+.challenge-hero{display:grid;grid-template-columns:minmax(0,3fr) minmax(12rem,1fr);align-items:center;gap:2rem;padding:clamp(1.3rem,4vw,3.2rem);background:#0b1830;color:#f5f7ff;border-radius:.8rem}.challenge-hero h1{font-size:clamp(2rem,5vw,4rem);max-width:16ch}.challenge-hero p{max-width:65ch;color:#d8e3f6}.challenge-hero .event-label,.challenge-hero a{color:#eaf852}.challenge-hero aside img{display:block;width:100%;height:auto;max-width:22rem}.challenge-hero aside p{margin-top:1rem;font-size:.85rem}.challenge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem}.challenge-grid article{border:1px solid var(--line);background:var(--panel);border-radius:.55rem;padding:1rem 1.2rem}.challenge-grid article a{display:inline-flex;min-height:44px;align-items:center}@media(max-width:650px){.challenge-hero{grid-template-columns:1fr}.challenge-hero aside img{max-width:15rem}}
+
+.challenge-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1.2rem;margin-top:1.2rem}
+.challenge-actions a{display:inline-flex;align-items:center;min-height:44px}
+.challenge-actions .challenge-team-link{gap:.5rem;padding:.55rem .9rem;background:#d4edff;color:#0b1830;border-radius:.4rem;font-weight:800;text-decoration:none}
+.challenge-team-link:hover{background:#fff}
+.challenge-hero a:focus-visible{outline:3px solid #aee9ff;outline-offset:4px}
+.challenge-emblem{min-width:0;justify-self:center;width:min(100%,19rem)}
+.challenge-hero .challenge-emblem img{width:100%;max-width:none;border-radius:.35rem}
+.challenge-event{display:flex;align-items:center;flex-wrap:wrap;gap:.8rem 1.6rem;margin:1rem 0 1.5rem;padding:.8rem 1.25rem;background:#0b1830;color:#f5f7ff;border-radius:.55rem}
+.challenge-event img{display:block;width:12rem;max-width:100%;height:auto}
+.challenge-event p{margin:0;font-size:.85rem;line-height:1.5}
+@media(max-width:650px){.challenge-emblem{justify-self:start;width:min(100%,15rem)}}
+
+.challenge-hero .challenge-emblem img{clip-path:var(--team-emblem-cutout)}
+.challenge-response{margin-block:1.5rem 2rem}
+.challenge-response h2{margin-top:1.7rem}
+.challenge-checks{display:grid;gap:.55rem;padding:0;list-style:none}
+.challenge-checks li{display:grid;grid-template-columns:10rem 1fr;gap:.65rem 1rem;padding:.75rem .9rem;border:1px solid var(--line);border-radius:.55rem;background:var(--panel)}
+.challenge-checks h3{margin:0 0 .2rem;font-size:1rem}
+.challenge-checks h3 small{display:inline-block;color:var(--muted);font-weight:400}
+.challenge-checks p{margin:.15rem 0 .35rem}
+.check-status{align-self:start;justify-self:start;padding:.2rem .5rem;border-radius:.35rem;background:#dceddf;color:#16452a;font-size:.78rem;font-weight:800}
+.partial-check{background:#f6e6cc;color:#683e10}
+@media(max-width:650px){.challenge-checks li{grid-template-columns:1fr}}

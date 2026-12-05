@@ -44,13 +44,19 @@ const axis = (x,y,label,anchor='middle') =>
 const bar = (x,y,width,height,cls,label) =>
     '<rect class="'+cls+'" x="'+x+'" y="'+y+'" width="'+width+'" height="'+Math.max(0,height)+'"><title>'+label+'</title></rect>';
 
-export function drawAnalytics(series, year, table) {
+const compact = new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1});
+const chartTicks = (maximum, y) => [0,.25,.5,.75,1].map(fraction => {
+    const v = maximum*fraction, h = y(v);
+    return '<line class="baseline" x1="65" x2="705" y1="'+h+'" y2="'+h+'"/>'+axis(60,h+4,compact.format(v),'end');
+}).join('');
+
+export function drawAnalytics(series, year, table, unit) {
     const seasonal = seasonality(series, year);
     const seriesTop = Math.max(1,...seasonal.flatMap(m => [m.current ?? 0,m.high ?? 0]));
-    const scale = value => 168 - value * 145 / seriesTop;
+    const scale = value => 168 - value * 131 / seriesTop;
     const seasonalSvg = seasonal.map((month,i) => {
-        const x = 42 + i*57;
-        let marks = axis(x,195,month.label);
+        const x = 83 + i*54;
+        let marks = axis(x,191,month.label);
         if (month.median != null) {
             marks += bar(x-16,scale(month.high),32,scale(month.low)-scale(month.high),'season-band',
                 month.label+' · historical 80% range '+show(month.low)+'–'+show(month.high));
@@ -59,14 +65,14 @@ export function drawAnalytics(series, year, table) {
         if (month.current != null) {
             marks += '<circle class="selected-point" cx="'+x+'" cy="'+scale(month.current)+'" r="4"><title>Selected year '+show(month.current)+'</title></circle>';
         }
-        return marks;
+        return marks+(month.current == null ? '' : axis(x,scale(month.current)-7,compact.format(month.current)));
     }).join('');
     const years = summarizeYears(series);
     const maxAnnual = Math.max(1,...years.map(row => row.total ?? 0));
     const annualSvg = years.map((row,i) => {
-        const x = 17+i*686/years.length;
-        const h = row.total == null ? 0 : 145*row.total/maxAnnual;
-        return bar(x,165-h,Math.max(4,650/years.length),h,'observed',row.year+' · '+show(row.total)) +
+        const x = 67+i*637/years.length;
+        const h = row.total == null ? 0 : 133*row.total/maxAnnual;
+        return (row.total == null ? axis(x+10,162,'×') : bar(x,165-h,Math.max(4,610/years.length),h,'observed',row.year+' · '+show(row.total))) +
             (i % Math.ceil(years.length/7) === 0 ? axis(x,190,row.year,'start') : '');
     }).join('');
     const data = series.filter(row => row.value != null && row.item.coverage !== 'partial').map(row => row.value);
@@ -75,18 +81,20 @@ export function drawAnalytics(series, year, table) {
     data.forEach(value => { bins[Math.min(binCount-1, Math.floor(value / maxDistribution * binCount))]++; });
     const maxBin = Math.max(1,...bins);
     const distributionSvg = bins.map((count,index) => {
-        const x = 12 + index*70, h = 145*count/maxBin;
-        return bar(x,165-h,62,h,'observed',show(index*maxDistribution/binCount)+'–'+show((index+1)*maxDistribution/binCount)+': '+count+' months');
-    }).join('') + axis(12,190,'0','start') + axis(709,190,show(maxDistribution),'end');
+        const x = 65 + index*63, h = 132*count/maxBin;
+        return bar(x+2,165-h,56,h,'observed',show(index*maxDistribution/binCount)+'–'+show((index+1)*maxDistribution/binCount)+': '+count+' months')+
+            axis(x+30,160-h,count)+axis(x,187,compact.format(index*maxDistribution/binCount),'start');
+    }).join('') + axis(705,187,compact.format(maxDistribution),'end')+axis(385,208,unit);
     return '<h3>Selected year and historical seasonal range</h3><p>Circles show the selected year. The shaded range and median use earlier years with the same source and platform composition.</p>' +
-        chart('Selected year and historical seasonal range', seasonalSvg, 206) +
-        '<details><summary>View seasonal values</summary>'+table(['Month','Selected year','Historical median','Low','High','Earlier years'],seasonal.map(row => [row.label,show(row.current),show(row.median),show(row.low),show(row.high),row.n]))+'</details>' +
-        '<h3>Annual totals</h3><p>Totals require all calendar months in the same source regime. Retrieval completeness is shown separately.</p>' +
-        chart('Annual totals for the selected study area', annualSvg, 204) +
-        '<details><summary>View annual coverage</summary>'+table(['Year','Total','Months supplied'],years.map(row => [row.year,show(row.total),row.present]))+'</details>' +
-        '<h3>Distribution of monthly activity</h3><p>Bars count months in each value range for the selected series.</p>' +
-        chart('Histogram of nonpartial monthly values', distributionSvg, 202) +
-        '<details><summary>View histogram bins</summary>'+table(['Lower bound','Upper bound','Months'],bins.map((count,i) => [show(i*maxDistribution/binCount),show((i+1)*maxDistribution/binCount),count]))+'</details>';
+        '<ul class="chart-legend"><li>○ '+year+' selected year</li><li><i style="--key:#963e22"></i>Earlier median</li><li><i style="--key:#8aaec4"></i>Earlier 10th–90th percentile</li></ul>'+
+        chart('Selected year and historical seasonal range', axis(65,15,unit,'start')+chartTicks(seriesTop,scale)+seasonalSvg, 206) +
+        '<section class="evidence-section"><h4>Seasonal values</h4><div class="scroll long-table">'+table(['Month','Selected year','Historical median','Low','High','Earlier years'],seasonal.map(row => [row.label,show(row.current),show(row.median),show(row.low),show(row.high),row.n]))+'</div></section>' +
+        '<h3>Annual totals</h3><p>× marks years without 12 supplied months in one source regime. Exact totals and supplied-month counts are below.</p>' +
+        chart('Annual totals for the selected study area', axis(65,15,unit,'start')+chartTicks(maxAnnual,v => 165 - 133*v/maxAnnual)+annualSvg, 204) +
+        '<section class="evidence-section"><h4>Annual coverage</h4><div class="scroll long-table">'+table(['Year','Total','Months supplied'],years.map(row => [row.year,show(row.total),row.present]))+'</div></section>' +
+        '<h3>Distribution of monthly activity</h3><p>Bars count months in each value range. The selected series has '+data.length+' supplied nonpartial months.</p>' +
+        chart('Histogram of nonpartial monthly values',axis(65,15,'Number of months','start')+chartTicks(maxBin,v => 165-132*v/maxBin)+distributionSvg,222) +
+        '<section class="evidence-section"><h4>Histogram bins</h4><div class="scroll long-table">'+table(['Lower bound','Upper bound','Months'],bins.map((count,i) => [show(i*maxDistribution/binCount),show((i+1)*maxDistribution/binCount),count]))+'</div></section>';
 }
 
 export function forecastTable(data, table) {

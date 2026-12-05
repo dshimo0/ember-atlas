@@ -15,8 +15,8 @@ class Handler(SimpleHTTPRequestHandler):
         query = parse_qs(url.query)
         if not route:
             return str(ROOT / "monthly.html")
-        if route == "/discover":
-            return str(ROOT / "index.html")
+        if route in ("/discover", "/index.html"):
+            return str(ROOT / "discover.html")
         if route == "/about":
             return str(ROOT / "about.html")
         if route == "/explore":

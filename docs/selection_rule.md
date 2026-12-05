@@ -1,5 +1,9 @@
 # Monthly backfill model selection, protocol v1
 
+## Geographic expansion
+
+Use the same evaluation rule for the ten additional study rectangles. Pool fits within the original delivery and the new acquisition separately, since source-processing provenance differs between the two cohorts. Exclude the held calendar year across every region in the relevant cohort. The original cohort, candidate scores, and selected models do not change when expansion data arrives. Treat unacquired region-months as unavailable. This rule applies before evaluating any expansion inputs.
+
 This rule was recorded before running the new cross-validation. The unit is one region-month in the supplied Parquet snapshot. All data and conclusions remain exploratory until the Parquet-linked retrieval provenance is recovered.
 
 - Evaluate monthly counts and separately the sum of reported FRP. The reference is combined Terra + Aqua and the predictor is VIIRS Suomi-NPP. Require both MODIS platforms and the predictor to have SP rows in the same region-month. Use the same paired months for every candidate and metric. Exclude November 2026 and any later partial month from calibration. A missing combination remains null. A recorded zero is retained. Leave static source and confidence filters as supplied because the input provides no evidence of their treatment.

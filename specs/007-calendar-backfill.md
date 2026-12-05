@@ -32,6 +32,8 @@ The current uploaded availability table lists product ranges, not region-level r
 ## Integrated geographic explorer
 
 - Exact backfill rectangles come from the recorded source configuration. Legacy observation study bounds stay individually identifiable.
+- Region selectors and the world map list group the study rectangles by continent. Large rectangles may use reconciled 0.25° monthly hotspot grids. Color, export and world overview derive from the recorded coordinates. Polygon clipping and daily counts require point extracts.
+- The ten Africa and Americas expansion rectangles use the supplied bounds verbatim. The region selector, world map, monthly charts and exports use the same IDs. Show missing years as unavailable. Each new annual input must match a recorded source revision and file checksums before publication. Monthly counts and summed FRP do not establish spatial coverage.
 - Explore keeps region, month, product, platform and active view in one URL. A user polygon is held in the session and exported as local GeoJSON.
 - Spatial exports carry source revision and hash. The new extracts use the backfill bounds and strict boundary rule. Publish reconciliation results before using map points as evidence for the monthly snapshot. A separate snapshot can be explored with its own provenance and must not silently replace the Parquet totals.
 - Seasonal bands are descriptive same-month quantiles of comparable earlier years. Forecast candidates use a fixed SP platform, chronological training, separate calibration and test windows, and only publish when source completeness and the error gate both pass.

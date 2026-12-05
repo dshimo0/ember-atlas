@@ -1,0 +1,459 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ember Atlas - Harmonized Burning Activity Calendar</title>
+<style>
+body{font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;margin:0;color:#1a1a1a;background:#fafafa}
+header{background:#1b1b1f;color:#fff;padding:22px 26px}
+h1{margin:0;font-size:26px}header p{margin:6px 0 0;color:#c9c9d1}
+main{max-width:1080px;margin:0 auto;padding:20px 26px 60px}
+h2{font-size:18px;margin:30px 0 10px;border-bottom:1px solid #e2e2e2;padding-bottom:6px}
+h3{font-size:14px;margin:0 0 6px;color:#444}
+.bar{display:flex;gap:14px;flex-wrap:wrap;align-items:end;margin:18px 0}
+select,button{font:14px system-ui;padding:7px 10px;border:1px solid #bbb;border-radius:6px;background:#fff}
+button{cursor:pointer}button:hover{background:#f0f0f0}
+label{display:flex;flex-direction:column;font-size:12px;color:#555;gap:4px}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card{background:#fff;border:1px solid #e4e4e4;border-radius:8px;padding:12px}
+.ct{font-size:12px;color:#666;text-transform:uppercase;letter-spacing:.4px}
+.cv{font-size:22px;font-weight:600;margin:4px 0;color:#b3401f}
+.cd{font-size:12px;color:#555}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:11px}
+th{font-weight:600;color:#555;padding:3px}
+td{text-align:center;padding:5px 2px;border:1px solid #fff;min-width:34px}
+td:focus{outline:2px solid #000;outline-offset:-2px}
+td.na{background:#eee}
+#legend{font-size:12px;color:#666;margin-top:8px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.lg{font-size:12px;color:#555;display:flex;gap:14px}
+.box{background:#fff;border:1px solid #e4e4e4;border-radius:8px;padding:14px;font-size:14px}
+footer{font-size:12px;color:#666;border-top:1px solid #e2e2e2;margin-top:34px;padding-top:14px}
+@media(max-width:800px){.charts{grid-template-columns:1fr}}
+</style>
+<style>
+#cal{max-width:100%;overflow-x:auto}
+#cal[hidden],.region-card[hidden],#region-tooltip[hidden]{display:none}
+.region-preview{margin:0 0 1rem;padding:.7rem 1rem;background:#fff1d8;border-left:3px solid #b36b0d;font-size:.88rem}
+.region-layout{display:flex;gap:3px;width:max-content;padding:3px;border:1px solid #d0d6df;border-radius:9px;background:#e9edf2;margin-bottom:.65rem}
+.region-layout button{border:0;background:transparent;padding:.4rem .85rem;font-weight:650}
+.region-layout button[aria-pressed="true"]{background:#10151d;color:#fff}
+.region-card{box-sizing:border-box;min-width:0;background:#10151d;border:1px solid #232b36;border-radius:14px;padding:18px;color:#e7edf6;box-shadow:inset 0 1px #ffffff0c;font-variant-numeric:tabular-nums}
+.region-card h3{color:inherit;font-size:1rem;margin:0 0 .35rem}
+.region-card p{margin:.5rem 0}
+.region-card svg{display:block;width:100%;height:auto;font:11px system-ui;overflow:visible}
+.region-card text{fill:#a8b1bf}
+.region-card .plot-chip{fill:#d7dde6}
+.region-card .plot-key{color:#8b94a3;font-size:10px;letter-spacing:.8px;text-transform:uppercase}
+.region-card .plot-scale{width:180px;max-width:100%;margin-top:.35rem}
+.region-card .plot-muted{color:#b6bfcd;font-size:.78rem}
+.region-card .plot-alert{color:#ff8d64}
+.region-card .plot-cell:focus,.region-card .plot-cell:hover{stroke:#fff;stroke-width:1.25;outline:none}
+.barcode-scroll{overflow-x:auto}
+.barcode-scroll svg{min-width:490px}
+.region-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px;align-items:start}
+.plot-chips{display:flex;flex-wrap:wrap;gap:6px;margin:.6rem 0 0;padding:0;list-style:none}
+.plot-chips li{display:flex;align-items:center;gap:6px;padding:3px 8px;border:1px solid #2c3644;border-radius:6px;background:#1c2430;font-size:.73rem}
+.plot-chips i{width:8px;height:8px;border-radius:50%;background:var(--ring)}
+#region-tooltip{position:fixed;z-index:10;pointer-events:none;max-width:min(280px,calc(100vw - 20px));box-sizing:border-box;padding:8px 11px;border:1px solid #46556a;border-radius:8px;background:#1c2430;color:#f1f5f9;font:12px/1.5 system-ui;font-variant-numeric:tabular-nums;box-shadow:0 8px 20px #0005}
+@media(max-width:799px){.region-pair{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.region-card{padding:12px}#cards{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+</head><body>
+<header><h1>Ember Atlas</h1><p>One burning-activity calendar, 2000 to today, that does not jump when the satellites change.</p></header>
+<main>
+<div class="bar">
+<label>Region<select id="reg"></select></label>
+<label>View<select id="view"><option value="count">Harmonized detections</option><option value="anom">Anomaly vs monthly median</option></select></label>
+<button id="csv">Download CSV</button>
+</div>
+<p class="region-preview"><strong>Experimental offline preview.</strong> The eight archived series and the local Siberia extract are older model outputs. Coverage and uncertainty remain unverified. A zero in a model output can reflect imputation. The <a href="https://www.spaceappschallenge.org/2026/find-a-team/ember-atlas1/">Ember Atlas team</a> is an independent entry.</p>
+<div id="cards"></div>
+<h2>Burning activity calendar</h2>
+<div class="region-layout" role="group" aria-label="Calendar layout">
+<button type="button" data-layout="grid" aria-pressed="true" aria-controls="cal">Grid</button>
+<button type="button" data-layout="barcode" aria-pressed="false" aria-controls="calendar-barcode">Barcode</button>
+</div>
+<div id="cal"></div><div id="legend"></div>
+<div class="region-card" id="calendar-barcode" hidden></div>
+<section aria-labelledby="region-intelligence-title">
+<h2 id="region-intelligence-title">Region intelligence</h2>
+<div class="region-card" id="region-barcode"></div>
+<div class="region-pair">
+<div class="region-card" id="region-clock"></div>
+<div class="region-card" id="region-ratio"></div>
+</div>
+</section>
+<div id="region-tooltip" hidden aria-hidden="true"></div>
+
+<h2>Why harmonization is needed</h2>
+<div class="charts">
+<div><h3>Overpass drift, local solar time</h3><div id="drift"></div></div>
+<div><h3>Annual detections: raw vs harmonized</h3><div id="step"></div></div>
+</div>
+<h2>Method</h2>
+<div class="box">
+<p>Every detection comes from NASA FIRMS (MODIS C6.1 and VIIRS 375 m C2, on Terra, Aqua, Suomi-NPP, NOAA-20 and NOAA-21). Counts are aggregated per calendar month, per platform, day and night apart.</p>
+<p>We fit a Poisson panel with three separate effects: <b>year-month</b> (the real fire activity), <b>platform</b> (sensor sensitivity and footprint), and a <b>per-platform slope in local solar time</b> (the orbital drift). The reference is Aqua afternoon, so the published series is MODIS-equivalent and the pre-2012 decade is placed on the same scale as the VIIRS era.</p>
+<p>The drift slope is identified because Terra and Aqua slide in opposite directions after 2022 while NOAA-20 and NOAA-21 hold their overpass time. That fixed platform anchors the year-month effect, which is what lets us separate "the fire changed" from "the satellite changed".</p>
+<p>Science-quality (SP) rows fit the model. Near-real-time rows are only used for the most recent months and are flagged <i>nrt</i> in every export.</p>
+</div>
+<h2>Limitations</h2>
+<div class="box"><ul>
+<li>No cloud-cover correction yet: a cloudy month looks like a quiet month.</li>
+<li>South-east Australia is poorly reconstructed. The 2019-20 Black Summer is outside the calibration distribution.</li>
+<li>Chilecito is sparse (about 29 thousand detections in 26 years), so monthly values carry wide intervals.</li>
+<li>Northern California shows no detectable diurnal slope; large wildfires burn through the overpass window.</li>
+<li>The MODIS-denial test trains before 2018, so it cannot exercise the drift correction itself.</li>
+<li>Detections are pixel centres, not ignition points, and counts are not burned area.</li>
+</ul></div>
+<footer>NASA Space Apps Challenge 2026, Sao Paulo. Challenge: Harmonization of MODIS and VIIRS Hot Spots. Data: NASA FIRMS / LANCE, MODIS C6.1 and VIIRS 375 m C2. Built with AI-assisted coding, declared in the submission.</footer>
+</main>
+<script>
+var D=__DATA__;var R=D.regions;
+function $(s){return document.querySelector(s);}
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var VIR=["#440154","#443983","#31688e","#21918c","#35b779","#90d743","#fde725"];
+var DIV=["#2166ac","#67a9cf","#d1e5f0","#f7f7f7","#fddbc7","#ef8a62","#b2182b"];
+function ramp(c,t){t=Math.max(0,Math.min(0.999,t));return c[Math.floor(t*c.length)];}
+function lum(h){return 0.299*parseInt(h.substr(1,2),16)+0.587*parseInt(h.substr(3,2),16)+0.114*parseInt(h.substr(5,2),16);}
+function med(a){if(!a.length)return 0;var s=a.slice().sort(function(x,y){return x-y;});return s[Math.floor(s.length/2)];}
+function mad(a,m){return med(a.map(function(x){return Math.abs(x-m);}));}
+var sel=$("#reg");
+Object.keys(R).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=R[k].label;sel.appendChild(o);});
+sel.value="pantanal";sel.onchange=render;$("#view").onchange=render;$("#csv").onclick=dl;
+function stats(r){var b={},i;for(i=1;i<=12;i++)b[i]=[];r.months.forEach(function(m){b[m[1]].push(m[2]);});
+var mm={},md={};for(i=1;i<=12;i++){mm[i]=med(b[i]);md[i]=1.4826*mad(b[i],mm[i]);}return{mm:mm,md:md};}
+function render(){
+var k=sel.value,r=R[k],mode=$("#view").value,S=stats(r),map={},years=[];
+r.months.forEach(function(m){map[m[0]*100+m[1]]=m;if(years.indexOf(m[0])<0)years.push(m[0]);});
+years.sort(function(a,b){return a-b;});
+var pos=r.months.map(function(m){return m[2];}).filter(function(v){return v>0;}).sort(function(a,b){return a-b;});
+var p95=pos.length?pos[Math.floor(pos.length*0.95)]:1;
+var h='<table><thead><tr><th>Year</th>';
+MON.forEach(function(x){h+='<th>'+x+'</th>';});h+='</tr></thead><tbody>';
+years.forEach(function(y){h+='<tr><th>'+y+'</th>';
+for(var mo=1;mo<=12;mo++){var m=map[y*100+mo];
+if(!m){h+='<td class="na"></td>';continue;}
+var v=m[2],c;
+if(mode==="count"){c=ramp(VIR,Math.log1p(v)/Math.log1p(p95));}
+else{var z=(v-S.mm[mo])/Math.max(1,S.md[mo]);z=Math.max(-3,Math.min(3,z));c=ramp(DIV,(z+3)/6);}
+var lab=y+" "+MON[mo-1]+": "+Math.round(v)+" harmonized detections, 95% interval "+Math.round(m[3])+" to "+Math.round(m[4])+", "+m[5];
+h+='<td tabindex="0" title="'+lab+'" aria-label="'+lab+'" style="background:'+c+';color:'+(lum(c)<140?"#fff":"#111")+'">'+Math.round(v)+'</td>';}
+h+='</tr>';});
+h+='</tbody></table>';$("#cal").innerHTML=h;
+$("#legend").innerHTML=mode==="count"?"Colour: log scale of harmonized detections, capped at the region 95th percentile ("+Math.round(p95)+"). Dark = few, yellow = many. Grey = no data.":"Colour: standardized anomaly against that month own history. Blue = below median, red = above. Grey = no data.";
+cards(k,r);charts(r);renderRegionIntelligence(r);}
+function cards(k,r){
+var s=(D.summary||[]).filter(function(x){return x.region===k;})[0]||{};
+var ar=r.annual_raw,ah=r.annual_harm;
+var r12=(ar[2012]||0)/Math.max(1,ar[2011]||0),h12=(ah[2012]||0)/Math.max(0.001,ah[2011]||0);
+var c=[["Orbit-drift artefact, Terra",(r.terra_loss_pct==null?"n/a":r.terra_loss_pct+"%"),"Share of Terra detections lost by 2026 purely because its overpass drifted earlier. This is not fire."],
+["Sensor step at 2012","raw x"+r12.toFixed(1)+" to x"+h12.toFixed(1),"Raw counts jump when VIIRS joins the fleet. The harmonized record removes the instrument change."],
+["MODIS-denial test",(s.neg_pre==null?"n/a":s.neg_pre+"% / "+s.neg_pos+"%"),"Calibrate to 2018, rebuild 2019+ from VIIRS alone, compare with observed Aqua. Median annual error, pre-drift / drift era."]];
+var h="";c.forEach(function(x){h+='<div class="card"><div class="ct">'+x[0]+'</div><div class="cv">'+x[1]+'</div><div class="cd">'+x[2]+'</div></div>';});
+$("#cards").innerHTML=h;}
+function pl(p,c,w){return '<polyline fill="none" stroke="'+c+'" stroke-width="'+w+'" points="'+p.map(function(q){return q[0].toFixed(1)+","+q[1].toFixed(1);}).join(" ")+'"/>';}
+function charts(r){
+var W=460,H=220,L=44,B=28;
+var ys=r.drift.map(function(d){return d.yr;}),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+function X(y){return L+(y-y0)/Math.max(1,y1-y0)*(W-L-10);}
+function Y(v){return H-B-(v-7)/10*(H-B-12);}
+var s=svgOpen(W,H,r.label+" local solar time of satellite overpasses by year");
+[8,10,12,14,16].forEach(function(v){s+='<line x1="'+L+'" x2="'+(W-10)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#eee"/><text x="4" y="'+(Y(v)+4)+'" font-size="10" fill="#666">'+v+'h</text>';});
+[["terra","#d62728"],["aqua","#1f77b4"],["noaa20","#2ca02c"]].forEach(function(p){
+var pts=r.drift.filter(function(d){return d[p[0]]!=null;}).map(function(d){return [X(d.yr),Y(d[p[0]])];});
+if(pts.length>1)s+=pl(pts,p[1],2.2);});
+s+='<text x="'+L+'" y="'+(H-6)+'" font-size="10" fill="#666">'+y0+'</text><text x="'+(W-40)+'" y="'+(H-6)+'" font-size="10" fill="#666">'+y1+'</text></svg>';
+s+='<div class="lg"><span style="color:#d62728">Terra</span><span style="color:#1f77b4">Aqua</span><span style="color:#2ca02c">NOAA-20</span></div>';
+$("#drift").innerHTML=s;
+var yr=Object.keys(r.annual_raw).map(Number).sort(function(a,b){return a-b;});
+var mx=Math.max.apply(null,yr.map(function(y){return r.annual_raw[y]||0;}));
+function X2(y){return L+(y-yr[0])/Math.max(1,yr[yr.length-1]-yr[0])*(W-L-10);}
+function Y2(v){return H-B-Math.log10(1+v)/Math.log10(1+mx)*(H-B-12);}
+var t=svgOpen(W,H,r.label+" annual raw and harmonized detections on a log scale");
+t+='<line x1="'+X2(2012)+'" x2="'+X2(2012)+'" y1="12" y2="'+(H-B)+'" stroke="#bbb" stroke-dasharray="3 3"/>';
+t+=pl(yr.map(function(y){return [X2(y),Y2(r.annual_raw[y]||0)];}),"#999",2);
+t+=pl(yr.map(function(y){return [X2(y),Y2(r.annual_harm[y]||0)];}),"#e4572e",2.4);
+t+='<text x="'+L+'" y="'+(H-6)+'" font-size="10" fill="#666">'+yr[0]+'</text><text x="'+(W-40)+'" y="'+(H-6)+'" font-size="10" fill="#666">'+yr[yr.length-1]+'</text></svg>';
+t+='<div class="lg"><span style="color:#999">raw, all satellites</span><span style="color:#e4572e">harmonized</span><span>log scale</span></div>';
+$("#step").innerHTML=t;}
+function dl(){var k=sel.value,r=R[k],rows=[["year","month","harmonized_detections","ci_low","ci_high","quality"]];
+r.months.forEach(function(m){rows.push([m[0],m[1],m[2],m[3],m[4],m[5]]);});
+var b=new Blob([rows.map(function(x){return x.join(",");}).join("\n")],{type:"text/csv"});
+var u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="ember_atlas_"+k+".csv";a.click();URL.revokeObjectURL(u);}
+
+const intelligenceYears = Array.from({length: 27}, (_, i) => 2000 + i);
+const decades = [
+  {start: 2000, end: 2009, color: '#6b7280'},
+  {start: 2010, end: 2019, color: '#56B4E9'},
+  {start: 2020, end: 2026, color: '#E8A33D'}
+];
+const numberFormat = new Intl.NumberFormat('en', {maximumFractionDigits: 1});
+const compactFormat = new Intl.NumberFormat('en', {notation: 'compact', maximumFractionDigits: 1});
+const fmt = value => numberFormat.format(value);
+const compact = value => compactFormat.format(value);
+const monthName = (year, month) => MON[month - 1] + ' ' + year;
+const monthIndex = (year, month) => year * 12 + month;
+const validCount = value => Number.isFinite(value) && value >= 0;
+const escapeText = value => String(value).replace(/[&<>"']/g, char => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[char]);
+const svgOpen = (width, height, label) =>
+  '<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="'+escapeText(label)+'">';
+const svgLabel = (x, y, value, extra = '') =>
+  '<text x="'+x+'" y="'+y+'" '+extra+'>'+escapeText(value)+'</text>';
+const rect = (x, y, w, h, extra) =>
+  '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" '+extra+'/>';
+const line = (x1, y1, x2, y2, extra) =>
+  '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" '+extra+'/>';
+function quantile(sorted, p) {
+  const index = (sorted.length - 1) * p;
+  const lower = Math.floor(index);
+  return sorted[lower] + (sorted[Math.ceil(index)] - sorted[lower]) * (index - lower);
+}
+function blendRamp(colors, fraction) {
+  const at = Math.max(0, Math.min(1, fraction)) * (colors.length - 1);
+  const first = colors[Math.floor(at)];
+  const last = colors[Math.ceil(at)];
+  const weight = at - Math.floor(at);
+  const rgb = [1,3,5].map(offset => {
+    const a = parseInt(first.slice(offset,offset+2),16);
+    const b = parseInt(last.slice(offset,offset+2),16);
+    return Math.round(a+(b-a)*weight);
+  });
+  return 'rgb('+rgb.join(',')+')';
+}
+function gradient(id, colors) {
+  return '<linearGradient id="'+id+'">'+colors.map((color, i) =>
+    '<stop offset="'+(100*i/(colors.length-1))+'%" stop-color="'+color+'"/>').join('')+'</linearGradient>';
+}
+function monthLabels(left, step) {
+  return MON.map((name, i) => svgLabel(left + (i + .5) * step, 12, name, 'text-anchor="middle"')).join('');
+}
+function chartCell(x, y, w, h, color, note, row, col, extra = '') {
+  return rect(x, y, w, h, 'rx="3" fill="'+color+'" class="plot-cell" data-note="'+escapeText(note)+
+    '" data-row="'+row+'" data-col="'+col+'" aria-label="'+escapeText(note)+'" tabindex="'+
+    (row === 0 && col === 0 ? '0' : '-1')+'" '+extra);
+}
+function fireBarcode(r, months, id) {
+  const values = [...months.values()].map(m => m[2]).sort((a,b) => a-b);
+  const min = values[0], median = values.length ? quantile(values,.5) : null;
+  const max = values.at(-1), cap = values.length ? quantile(values,.95) : 0;
+  const hit = [...months.values()].find(m => m[2] === max);
+  const low = values.find(v => v > 0);
+  const quiet = [...months.values()].find(m => m[2] === low);
+  const maxAnnual = Math.max(0, ...Object.values(r.annual_harm).filter(validCount));
+  const hatch = id+'-partial';
+  const scale = id+'-scale';
+  const left = 40, top = 49, step = 49, totalsX = 651, totalsWidth = 90;
+  let plot = svgOpen(760, 518, r.label+' fire history, monthly detections and annual totals from 2000 to 2026')+
+    '<defs><pattern id="'+hatch+'" patternUnits="userSpaceOnUse" width="4" height="4">'+
+    '<path d="M-1 1 L1 -1 M0 4 L4 0 M3 5 L5 3" stroke="#737e90" stroke-width=".6"/></pattern></defs>'+
+    '<g transform="translate(0 28)">'+monthLabels(left, step)+svgLabel(totalsX, 12, 'Annual total')+'</g>';
+  let links = '';
+  intelligenceYears.forEach((year, row) => {
+    const y = top+row*16;
+    plot += svgLabel(0, y+11, year);
+    for (let month = 1; month <= 12; month++) {
+      const m = months.get(monthIndex(year, month));
+      const x = left+(month-1)*step;
+      const partial = year === 2000 || year === 2026;
+      const fill = m ? blendRamp(VIR, cap > 0 ? Math.log1p(m[2])/Math.log1p(cap) : Number(m[2] > 0)) : '#343d49';
+      const note = monthName(year, month) + (m ? ' · '+fmt(m[2])+' harmonized detections · '+m[5].toUpperCase() :
+        ' · No estimate'+(partial ? ' · Partial year' : ''));
+      plot += chartCell(x,y,step-2,14,fill,note,row,month-1);
+      if (!m && partial) plot += rect(x,y,step-2,14,'rx="3" fill="url(#'+hatch+')" pointer-events="none"');
+      if (m?.[5] === 'nrt') plot += '<circle cx="'+(x+step-6)+'" cy="'+(y+4)+'" r="2" fill="#E8A33D" pointer-events="none"/>';
+      if (m && (m === hit || m === quiet)) links += rect(x+.4,y+.4,step-2.8,13.2,'rx="3" fill="none" stroke="#fff" pointer-events="none"');
+    }
+    const total = r.annual_harm[year];
+    if (validCount(total) && maxAnnual > 0) plot += rect(totalsX,y+4,totalsWidth*total/maxAnnual,6,'rx="2" fill="#8792a3"');
+  });
+  plot += links + line(totalsX,484,totalsX+totalsWidth,484,'stroke="#657187"') +
+    svgLabel(totalsX,499,'0')+svgLabel(totalsX+totalsWidth,499,compact(maxAnnual),'text-anchor="end"');
+  const extrema = [[hit,'Highest'],[quiet,'Lowest non-zero']].filter(([m]) => m);
+  let highlights = '';
+  if (extrema.length) {
+    highlights = extrema.map(([m,label],i) => {
+        const x = 40+i*289;
+        const text = label+': '+monthName(m[0],m[1])+', '+fmt(m[2]);
+        const cellX = left+(m[1]-.5)*step-1, cellY = top+(m[0]-2000)*16;
+        return line(x+118,24,cellX,cellY,'stroke="#a4afc0" stroke-width=".65" opacity=".65" pointer-events="none"')+
+          rect(x+12,2,222,23,'rx="5" fill="#1c2430" stroke="#2c3644"')+
+          svgLabel(x+18,17,text,'class="plot-chip"');
+      }).join('');
+  }
+  const legend = '<p class="plot-key">Monthly detections · log scale</p>'+
+    (values.length ? '<svg class="plot-scale" viewBox="0 0 180 32" role="img" aria-label="Observed range and median. Color saturates at the ninety-fifth percentile"><defs>'+
+      gradient(scale,VIR)+'</defs>'+rect(0,0,180,10,'rx="3" fill="url(#'+scale+')"')+
+      svgLabel(0,25,compact(min)+' min')+svgLabel(90,25,compact(median)+' p50','text-anchor="middle"')+
+      svgLabel(180,25,compact(max)+' max','text-anchor="end"')+'</svg>' : '');
+  return '<h3>Fire history barcode</h3><p class="plot-muted">One cell per month. Color saturates at the regional 95th percentile.</p>'+
+    '<div class="barcode-scroll">'+plot+highlights+'</svg></div>'+legend+'<p class="plot-muted">Amber dot: NRT · Grey: no estimate · Hatch: empty month in a partial year. Annual bars sum available estimates.</p>';
+}
+
+// Interpolate radius in polar coordinates with a cubic smoothstep on each
+// interval. Each cubic is monotone between its endpoints, including Dec–Jan.
+function seasonalRing(values, point) {
+  const coordinates = [];
+  for (let month = 0; month < 12; month++) {
+    const from = values[month], to = values[(month+1)%12];
+    for (let i = 0; i < 16; i++) {
+      const t = i/16;
+      coordinates.push(point(month+t,from+(to-from)*t*t*(3-2*t)));
+    }
+  }
+  return 'M'+coordinates.map(coords => coords.map(v => v.toFixed(2)).join(',')).join('L')+'Z';
+}
+function seasonalClock(r, months) {
+  const rings = decades.map(decade => {
+    const buckets = Array.from({length: 12}, () => []);
+    for (const [y,m,v] of months.values()) if (y >= decade.start && y <= decade.end) buckets[m-1].push(v);
+    const values = buckets.map(bucket => bucket.length ? quantile(bucket.sort((a,b) => a-b),.5) : null);
+    return {...decade, values, peak: Math.max(-1,...values.filter(validCount))};
+  });
+  const max = Math.max(0,...rings.map(ring => ring.peak));
+  const cx = 185, cy = 148, radius = 102;
+  const atRadius = (m, size) => [cx+Math.sin(m*Math.PI/6)*size,cy-Math.cos(m*Math.PI/6)*size];
+  const point = (m, v) => atRadius(m, max > 0 ? radius*v/max : 0);
+  let svg = svgOpen(370,296,r.label+' seasonal clock showing median monthly harmonized detections by decade');
+  svg += '<defs>'+rings.map(({color},i) => '<linearGradient id="clock-fill-'+i+'" x2="0%" y2="100%">'+
+    '<stop offset="0" stop-color="'+color+'" stop-opacity=".28"/><stop offset="1" stop-color="'+color+'" stop-opacity="0"/></linearGradient>').join('')+'</defs>';
+  [.25,.5,.75,1].forEach(f => {
+    svg += '<circle cx="'+cx+'" cy="'+cy+'" r="'+radius*f+'" fill="none" stroke="#394454"/>';
+    svg += svgLabel(cx+4,cy-radius*f+10,Math.round(f*100)+'%','font-size="9"');
+  });
+  MON.forEach((name, m) => {
+    const [x,y] = atRadius(m,radius);
+    const [tx,ty] = atRadius(m,radius+23);
+    svg += line(cx,cy,x,y,'stroke="#303949"')+svgLabel(tx,ty+3,name,'text-anchor="middle"');
+  });
+  let peaks = '';
+  const legend = rings.map(({start,end,color,values,peak},i) => {
+    if (values.every(validCount)) svg += '<path d="'+seasonalRing(values,point)+
+      '" fill="url(#clock-fill-'+i+')" stroke="'+color+'" stroke-width="2"/>';
+    else values.forEach((v,m) => {
+      if (!validCount(v)) return;
+      const [x,y] = point(m,v);
+      svg += '<circle cx="'+x+'" cy="'+y+'" r="2" fill="'+color+'"/>';
+    });
+    const peakIndex = values.indexOf(peak);
+    if (peakIndex >= 0) {
+      const [x,y] = point(peakIndex,peak);
+      peaks += '<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="'+color+'" stroke="#f5f7fa"/>';
+    }
+    const label = peakIndex >= 0 ? ' · Peak '+MON[peakIndex]+' ('+fmt(peak)+')' : ' · No estimates';
+    return '<li><i aria-hidden="true" style="--ring:'+color+'"></i>'+start+'–'+end+label+'</li>';
+  }).join('');
+  return '<h3>Seasonal clock</h3><p class="plot-muted">Median monthly detections by decade. Is the fire season shifting?</p>'+
+    svg+peaks+MON.map((name,m) => {
+      const [x,y] = atRadius(m,radius+23);
+      const detail = rings.map(({start,end,values}) => start+'–'+end+': '+(validCount(values[m]) ? fmt(values[m]) : 'n/a')).join(' · ');
+      return chartCell(x-13,y-8,26,16,'transparent',name+' · '+detail,0,m);
+    }).join('')+'</svg><ul class="plot-chips" aria-label="Decade peaks">'+legend+'</ul>'+
+    '<p class="plot-muted">Shared radial maximum: '+fmt(max)+' detections. A decade with missing monthly medians is shown as points.</p>';
+}
+function strainHeatmap(r, months) {
+  const aqua = r.sat_month?.Aqua || {};
+  let outside = 0, comparable = 0;
+  const left = 35, step = 27;
+  let svg = svgOpen(368,480,r.label+' heatmap of monthly harmonized detections divided by observed Aqua detections')+
+    monthLabels(left,step);
+  intelligenceYears.forEach((year,row) => {
+    const y = 21+row*16;
+    svg += svgLabel(0,y+11,year);
+    for (let month = 1; month <= 12; month++) {
+      const key = monthIndex(year,month);
+      const m = months.get(key);
+      const observed = aqua[key];
+      const ratio = observed > 0 && m ? m[2]/observed : null;
+      let status = 'No Aqua observation';
+      let fill = '#343d49';
+      let stroke = '';
+      if (ratio !== null) {
+        comparable++;
+        if (ratio < .8 || ratio > 1.2) outside++;
+        fill = blendRamp(DIV,ratio-.5);
+        status = 'Ratio '+ratio.toLocaleString('en',{maximumFractionDigits:3});
+      } else if (observed === 0) {
+        fill = 'none';
+        stroke = 'stroke="#758399"';
+        status = 'Zero Aqua detections · Ratio undefined';
+      } else if (validCount(observed)) {
+        fill = '#465169';
+        status = 'No harmonized estimate';
+      }
+      const note = monthName(year,month)+' · '+status+' · Harmonized: '+(m ? fmt(m[2]) : 'n/a')+
+        ' · Aqua observed: '+(validCount(observed) ? fmt(observed) : 'n/a');
+      svg += chartCell(left+(month-1)*step,y,step-2,14,fill,note,row,month-1,stroke);
+    }
+  });
+  const alert = comparable && outside/comparable > .15 ? ' class="plot-alert"' : '';
+  return '<h3>Where the harmonization strains</h3><p><strong'+alert+'>'+outside+'</strong> of '+comparable+
+    ' months outside 0.8–1.2</p>'+svg+'</svg>'+
+    '<svg class="plot-scale" viewBox="0 0 180 28" role="img" aria-label="Ratio scale from 0.5 to 1.5 centered on 1.0"><defs>'+
+    gradient('strain-scale',DIV)+'</defs>'+rect(0,0,180,10,'rx="3" fill="url(#strain-scale)"')+
+    svgLabel(0,25,'≤0.5')+svgLabel(90,25,'1.0','text-anchor="middle"')+svgLabel(180,25,'≥1.5','text-anchor="end"')+'</svg>'+
+    '<p class="plot-muted">Harmonized detections divided by what Aqua observed. Values near 1.0 mean the two agree. Hot and cold cells mark departures from Aqua. Aqua counts sum all supplied day/night and product groups.</p>'+
+    '<p class="plot-muted">Grey: no Aqua row · Hollow: zero Aqua detections · Slate: no harmonized estimate.</p>';
+}
+function renderRegionIntelligence(r) {
+  const months = new Map(r.months.filter(m => validCount(m[2])).map(m => [monthIndex(m[0],m[1]),m]));
+  $('#region-tooltip').hidden = true;
+  $('#region-barcode').innerHTML = fireBarcode(r,months,'history');
+  $('#calendar-barcode').innerHTML = fireBarcode(r,months,'calendar-history');
+  $('#region-clock').innerHTML = seasonalClock(r,months);
+  $('#region-ratio').innerHTML = strainHeatmap(r,months);
+}
+function setCalendarLayout(layout) {
+  const grid = layout === 'grid';
+  $('#cal').hidden = $('#legend').hidden = !grid;
+  $('#calendar-barcode').hidden = grid;
+  $('#region-tooltip').hidden = true;
+  document.querySelectorAll('[data-layout]').forEach(button =>
+    button.setAttribute('aria-pressed', String(button.dataset.layout === layout)));
+}
+document.querySelectorAll('[data-layout]').forEach(button =>
+  button.addEventListener('click', () => setCalendarLayout(button.dataset.layout)));
+const plotTooltip = $('#region-tooltip');
+function chartTooltip(cell,x,y) {
+  plotTooltip.textContent = cell.dataset.note;
+  plotTooltip.hidden = false;
+  plotTooltip.style.left = Math.max(8,Math.min(x+12,innerWidth-plotTooltip.offsetWidth-8))+'px';
+  plotTooltip.style.top = Math.max(8,Math.min(y+12,innerHeight-plotTooltip.offsetHeight-8))+'px';
+}
+document.querySelectorAll('.region-card').forEach(card => {
+  card.addEventListener('pointermove', event => {
+    const cell = event.target.closest('.plot-cell');
+    if (cell) chartTooltip(cell,event.clientX,event.clientY);
+    else if (!card.contains(document.activeElement)) plotTooltip.hidden = true;
+  });
+  card.addEventListener('pointerleave', () => {
+    if (!card.contains(document.activeElement)) plotTooltip.hidden = true;
+  });
+  card.addEventListener('focus', event => {
+    if (!event.target.matches('.plot-cell')) return;
+    const box = event.target.getBoundingClientRect();
+    chartTooltip(event.target,box.right,box.top);
+  }, true);
+  card.addEventListener('blur', () => { plotTooltip.hidden = true; }, true);
+  card.addEventListener('keydown', event => {
+    const directions = {ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]};
+    const direction = directions[event.key];
+    if (!direction || !event.target.matches('.plot-cell')) return;
+    event.preventDefault();
+    const [row,col] = direction;
+    const cell = event.target;
+    const target = card.querySelector('[data-row="'+(+cell.dataset.row+row)+'"][data-col="'+(+cell.dataset.col+col)+'"]');
+    if (!target) return;
+    cell.setAttribute('tabindex','-1');
+    target.setAttribute('tabindex','0');
+    target.focus();
+    const box = target.getBoundingClientRect();
+    chartTooltip(target,box.right,box.top);
+  });
+});
+
+
+render();
+</script></body></html>

@@ -15,7 +15,9 @@ import pyarrow.parquet as pq
 
 ROOT = Path(__file__).resolve().parents[1]
 INPUT = ROOT / "backfill/data/monthly"
-REGIONS = {
+EXPANSION = ROOT / "backfill/data/monthly-expansion"
+EXPANSION_LABELS = json.loads((ROOT / "data/monthly-expansion-regions.json").read_text(encoding="utf-8"))
+BASE_REGIONS = {
     "amazonia_s": ("Southern Amazon", -56.5, -9, "southern-amazon"),
     "california": ("California", -119.5, 37.25, "california"),
     "cerrado": ("Cerrado", -49.5, -14, "cerrado"),
@@ -26,6 +28,12 @@ REGIONS = {
     "se_australia": ("Southeastern Australia", 147, -36, "southeastern-australia"),
     "siberia": ("Siberia", 100, 61, "siberia"),
 }
+BOUNDS = json.loads((ROOT / "regions.json").read_text(encoding="utf-8"))
+REGIONS = dict(BASE_REGIONS)
+for region, label in EXPANSION_LABELS.items():
+    west, south, east, north = BOUNDS[region]
+    REGIONS[region] = (label, (west + east) / 2, (south + north) / 2, None)
+
 PLATFORMS = {
     "Terra": "MODIS", "Aqua": "MODIS", "Suomi-NPP": "VIIRS_SNPP",
     "NOAA-20": "VIIRS_NOAA20", "NOAA-21": "VIIRS_NOAA21",
@@ -82,6 +90,29 @@ def read_inputs(paths):
             "sha256": digest(path),
         })
     return rows, files
+
+
+
+def expansion_inputs(bounds, snapshot):
+    paths, manifests = [], []
+    areas = {region: bounds[region] for region in EXPANSION_LABELS}
+    for ledger in sorted(EXPANSION.glob("*.json")):
+        year = int(ledger.stem)
+        data = json.loads(ledger.read_text(encoding="utf-8"))
+        until = min(snapshot.date(), datetime(year, 12, 31).date()).isoformat()
+        expected = {f"{region}_{year}.parquet" for region in areas}
+        if (
+            data["bounds"] != areas or data["throughUtc"] != until
+            or not data["revision"].get("etag") or set(data["files"]) != expected
+        ):
+            raise ValueError(f"Unexpected expansion acquisition scope in {ledger}")
+        for filename, checksum in data["files"].items():
+            path = EXPANSION / filename
+            if not path.is_file() or digest(path) != checksum:
+                raise ValueError(f"Expansion acquisition checksum mismatch: {path}")
+            paths.append(path)
+        manifests.append({"year": year, **data})
+    return paths, manifests
 
 
 def paired_rows(rows, partial):
@@ -357,8 +388,14 @@ def main():
     paths = sorted(INPUT.glob("*.parquet"))
     if not paths:
         parser.error(f"No Parquets found in {INPUT}")
-    rows, files = read_inputs(paths)
+    source_paths, acquisitions = expansion_inputs(BOUNDS, snapshot)
+    rows, files = read_inputs([*paths, *source_paths])
     pairs = paired_rows(rows, cutoff)
+    cohorts = {is_original: {
+        metric: {region: records for region, records in regions.items()
+                 if (region in BASE_REGIONS) == is_original}
+        for metric, regions in pairs.items()
+    } for is_original in (True, False)}
     dates = [f"{year:04d}-{month:02d}" for year in range(min(file["year"] for file in files), snapshot.year + 1)
              for month in range(1, 13) if f"{year:04d}-{month:02d}" <= cutoff]
     output = ROOT / "web/data/monthly"
@@ -367,8 +404,9 @@ def main():
     pitch = {}
     records = {}
     for region in REGIONS:
+        regional_cohort = cohorts[region in BASE_REGIONS]
         metrics = {
-            metric: {candidate: evaluate(candidate, pairs[metric], region) for candidate in CANDIDATES}
+            metric: {candidate: evaluate(candidate, regional_cohort[metric], region) for candidate in CANDIDATES}
             for metric in METRICS
         }
         selected = choose(metrics)
@@ -376,7 +414,7 @@ def main():
         if selected:
             metric, candidate = selected
             model = metrics[metric][candidate]
-            chosen = {"metric": metric, "model": candidate, "parameters": fit(candidate, pairs[metric], region)}
+            chosen = {"metric": metric, "model": candidate, "parameters": fit(candidate, regional_cohort[metric], region)}
             domain_rows = pairs[metric][region]
             domain = domain_rows[0][0], domain_rows[-1][0], min(r[1] for r in domain_rows), max(r[1] for r in domain_rows)
             chosen["domain"] = domain
@@ -400,7 +438,8 @@ def main():
         "baseCommit": revision, "generatorSha256": source_digest(Path(__file__)),
         "protocolSha256": source_digest(ROOT / "docs/selection_rule.md"), "files": files,
         "model": "monthly-backfill-v1", "selections": {key: item["selection"] for key, item in stats.items()},
-        "filters": "No new confidence, source type, or day/night filters; input processing unverified.",
+        "filters": "Original delivered input processing unverified. Expansion filters are specified in each acquisition.",
+        "expansionAcquisitions": acquisitions,
     }
     write_json(output / "coverage-manifest.json", manifest)
     write_json(output / "validation.json", stats)
@@ -410,6 +449,9 @@ def main():
     site_data = {
         "start": dates[0], "end": cutoff, "snapshotUtc": args.as_of, "files": len(files),
         "rows": sum(file["rows"] for file in files), "regions": REGIONS, "pitch": pitch,
+        "expansionRegions": list(EXPANSION_LABELS),
+        "expansionYears": [entry["year"] for entry in acquisitions],
+        "regionsWithMonthlyData": sum(any(month["sp"] or month["nrt"] for month in series) for series in records.values()),
         "intervalPercent": 80, "minBaselineYears": 3,
         "defaultMonth": default_month["month"],
         "defaultValue": default_month.get("harmonized"),
@@ -419,10 +461,9 @@ def main():
             "chilecitoNoaa20Count": rows.get(("chilecito", "2026-07", "NOAA-20", "nrt", "all"), [None])[0],
         },
     }
-    bounds = json.loads((ROOT / "regions.json").read_text(encoding="utf-8"))
-    if set(bounds) != set(REGIONS):
+    if set(BOUNDS) != set(REGIONS):
         raise ValueError("The region registry does not match the monthly input regions")
-    write_json(output / "regions.json", bounds)
+    write_json(output / "regions.json", BOUNDS)
     write_json(output / "site_data.json", site_data)
     publish_preview(site_data, records["pantanal"])
     print(f"Built {len(records)} regions from {manifest['baseCommit'][:12]}; {len(pitch)} model selections")

@@ -32,6 +32,10 @@ All files share this Arrow schema.
 
 The legacy scripts in `backfill` exit immediately. Their retained research code drops nonpositive counts and can pool processing classes. Their existing local outputs have not been reproduced and cannot establish coverage or accuracy. An inventory manifest hashes the delivered files and records row/month support. It cannot prove completeness of the underlying retrieval. A missing region/platform/product/month combination stays unavailable.
 
+## Africa and Americas expansion
+
+Ten requested WGS84 rectangles have been enrolled using the exact bounds in `regions.json`. They were present in the acquisition source but absent from the initial nine-region inventory. The expansion produced 270 Parquets with 85,856 grouped rows. Each rectangle has rows in 313 UTC months from 2000-11 to 2026-11, with November 2026 partial. The expansion keeps the Portolan object ETag, acquisition UTC timestamp, query date cutoff, filter, bounds and output SHA-256 for each retrieved year. Some rectangles overlap, so totals by region cannot be added to estimate a unique count. Availability is computed from those ledger-backed Parquets. This establishes acquisition of posted hotspot records within the specified rectangles and year. Satellite observation opportunity and day-level zeros remain unknown. The initial 2026 extraction was withheld after identifying nonphysical negative FRP in the July NOAA-21 NRT groups for the Congo Basin and Southern Africa. The revised extraction retains the eligible detection counts and excludes invalid FRP readings from the sum. The acquisition ledger reports the excluded records and the aggregation rule.
+
 ## Observation-level release
 
 The existing observation workspace loads versioned `web/data/dashboard.json`, `regions.json`, `replay-evaluation.json` and per-region summaries, cell tables and observation shards. It uses the separately acquired MODIS and NOAA-20 products on a common 0.05° UTC grid. The archived source files and their own manifest are under `data/source-archives`. On disk there are 161 compressed archives totaling 550,382,510 bytes. The published registry covers Pantanal plus seven other regions, with paired SP coverage from January 2020 through July 2026 and separate NRT snapshots. Archive properties apply to that pipeline only. The acquisition plan for the local Chilecito pilot explicitly withholds publication approval. The July plan lists SP products, while the monthly backfill's July 2026 rows are NRT. These are distinct inputs.
@@ -40,7 +44,7 @@ The existing observation workspace loads versioned `web/data/dashboard.json`, `r
 
 | Resource | Support | Scope |
 | --- | --- | --- |
-| Monthly counts and summed FRP, coverage grid, calendar, trends and exports | Yes | Nine Parquet regions, processing classes separate, missing combinations are n/a |
+| Monthly counts and summed FRP, coverage grid, calendar, trends and exports | Yes | 19 Parquet regions, processing classes separate, missing combinations are n/a |
 | Monthly anomalies and period comparison | Yes | Matched metric, platform composition and processing class; minimum baseline support; provisional where source completeness is unknown |
 | Experimental conversion, held-year validation and empirical residual interval | Yes | Paired monthly observations within fixed platform/product cohorts; transfer beyond those cohorts requires evidence |
 | Satellite and day/night comparisons | Yes | Available grouped rows; observation opportunity unknown |

@@ -123,7 +123,7 @@ A successful retrieval with no reported detections yields zero. Missing retrieva
 
 ## Monthly Parquet calendar
 
-The local monthly calendar at `/` uses the delivered nine-region backfill. Its report separates the native counts and summed FRP from the occupied-cell-day observation workspace at `/explore`. Retrieval completeness of the Parquet snapshot is unknown. See [AUDIT.md](AUDIT.md), [model selection](docs/selection_rule.md) and [the backfill README](backfill/README.md).
+The monthly calendar at `/` covers 19 study rectangles. The original nine-region backfill is joined by ten Africa and Americas rectangles with verified source revisions for 2000–2026. Each new region has monthly rows from November 2000 through the partial month of November 2026. The calendar reports counts and summed FRP. Occupied cell-days come from the separate geolocated observation release. Satellite observation opportunity remains unverified. See [AUDIT.md](AUDIT.md), [model selection](docs/selection_rule.md) and [the backfill README](backfill/README.md).
 
 To rebuild it from the local Parquets, install `backfill/requirements.txt` and run:
 

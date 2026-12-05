@@ -7,6 +7,10 @@ print("arquivos:",len(files),"/243")
 con=duckdb.connect()
 sql="SELECT region,yr,mo,satellite,daynight,lst_bin,n FROM read_parquet([%s])"%",".join(repr(f) for f in files)
 raw=con.execute(sql).df()
+monthly_counts = raw.groupby(["region", "satellite", "yr", "mo"], sort=True)["n"].sum()
+sat_month = {}
+for (region, satellite, year, month), count in monthly_counts.items():
+    sat_month.setdefault(region, {}).setdefault(satellite, {})[str(int(year) * 12 + int(month))] = int(count)
 raw=raw[raw.n>0].copy()
 ang=raw.lst_bin/24*2*np.pi
 raw["s_"]=np.sin(ang)*raw.n
@@ -60,6 +64,7 @@ for reg in sorted(raw.region.unique()):
     e["annual_harm"]=ah
     e["params"]=p
     e["terra_loss_pct"]=loss
+    e["sat_month"]=sat_month.get(reg, {})
     regions[reg]=e
 data={}
 data["regions"]=regions

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {parseAOI, isInside, analyzePoints, mergeSpatialResults} from '../web/spatial-analysis.mjs';
+import {parseAOI, isInside, analyzeGrid, analyzePoints, mergeSpatialResults} from '../web/spatial-analysis.mjs';
 
 const bounds = [-10,-10,10,10];
 const square = (w,s,e,n) => [[w,s],[e,s],[e,n],[w,n],[w,s]];
@@ -35,6 +35,24 @@ test('grid uses distinct occupied days, raw platforms, product class and exact p
     assert.deepEqual(output.grid,[{x:20,y:20,value:2,category:'both'}]);
     assert.deepEqual(output.days,[['2024-09-01',2],['2024-09-02',1]]);
     assert.equal(analyzePoints(rows,shape,{...options,day:'2024-09-02'}).grid[0].value,1);
+});
+
+test('compact monthly grid merges distinct days and preserves source product and sensor presence', () => {
+    const cells = {
+        'Terra:sp': [[-4,5,7,12,0b011],[-3,5,1,null,0b001]],
+        'Aqua:sp': [[-4,5,6,3,0b110]],
+        'NOAA-20:sp': [[-4,5,8,19,0b111],[2,5,11,4,0b010]],
+        'NOAA-20:nrt': [[-3,5,10,6,0b011]],
+    };
+    const options = {platforms:['Terra','Aqua'],otherPlatforms:['NOAA-20'],product:'sp'};
+    const days = analyzeGrid(cells,{...options,metric:'cell_days'}).grid;
+    assert.deepEqual(days,[
+        {x:-4,y:5,value:3,category:'both'},
+        {x:-3,y:5,value:1,category:'MODIS only'},
+        {x:2,y:5,value:0,category:'VIIRS only'},
+    ]);
+    assert.deepEqual(analyzeGrid(cells,{...options,metric:'frp_sum'}).grid.map(cell => cell.value),[15,null,null]);
+    assert.deepEqual(analyzeGrid(cells,{...options,metric:'n'}).grid.map(cell => cell.value),[13,1,0]);
 });
 
 test('disjoint weekly shards preserve monthly distinct days and cross-week overlap', () => {

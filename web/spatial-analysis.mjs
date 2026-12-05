@@ -122,6 +122,32 @@ export function analyzePoints(points, geometry, options) {
     return {count,frp:frpN ? sumFRP : count ? null : 0,grid,days:[...days].sort(),hourly:[...hourly]};
 }
 
+export function analyzeGrid(byPlatform, options) {
+    const {platforms,otherPlatforms = [],product,metric} = options;
+    const cells = new Map();
+    const selected = new Set(platforms);
+    for (const platform of new Set([...platforms,...otherPlatforms])) {
+        for (const [x,y,count,frp,days] of byPlatform[platform+':'+product] ?? []) {
+            const key = x+':'+y;
+            if (!cells.has(key)) cells.set(key,{x,y,count:0,frp:null,days:0,modis:false,viirs:false});
+            const cell = cells.get(key);
+            cell[terrestrial.has(platform) ? 'modis' : 'viirs'] = true;
+            if (!selected.has(platform)) continue;
+            cell.count += count;
+            if (frp != null) cell.frp = (cell.frp ?? 0) + frp;
+            cell.days |= days;
+        }
+    }
+    const dayCount = mask => {
+        let count = 0;
+        for (; mask; mask &= mask-1) count++;
+        return count;
+    };
+    return {grid:[...cells.values()].map(cell => ({x:cell.x,y:cell.y,
+        value:metric === 'cell_days' ? dayCount(cell.days) : metric === 'frp_sum' ? cell.frp : cell.count,
+        category:cell.modis && cell.viirs ? 'both' : cell.modis ? 'MODIS only' : 'VIIRS only'}))};
+}
+
 export function mergeSpatialResults(results) {
     const cells = new Map(), days = new Map(), hours = new Map();
     let count = 0, frp = null;

@@ -8,6 +8,7 @@ const groups = {'both':'#a188e3','MODIS only':'#e8a357','VIIRS only':'#4bbfc2'};
 const number = new Intl.NumberFormat('en',{maximumFractionDigits:2});
 let entries, map, fittedRegion, regionKey, selectedDate, displayed, state, savedGeometry, points, callback;
 let layer, boundary, drawLayer, draftMarkers, draftGeometry;
+let tile, tileTimer, basemapEpoch=0;
 let sequence = 0, renderVersion = 0;
 const pending = new Map();
 let worker;
@@ -35,6 +36,7 @@ function request(entry, geometry, options) {
 }
 
 const hashes = item => (item.shards ?? [item]).map(shard => shard.sha256);
+const gridDegrees = entry => entry?.cellDegrees ?? .05;
 
 async function manifest() {
     entries ??= fetch('/data/spatial/index.json').then(response => {
@@ -62,7 +64,7 @@ export function geometryFor(region) {return region === regionKey ? savedGeometry
 export async function clippedMonths(region, geometry, product, platform) {
     const inventory = await manifest(), output = {};
     for (const entry of Object.values(inventory)) {
-        if (entry.region !== region || !entry.products.includes(platform+':'+product)) continue;
+        if (entry.kind === 'grid' || entry.region !== region || !entry.products.includes(platform+':'+product)) continue;
         const result = await request(entry,geometry,{platforms:[platform],product,metric:'n'});
         output[entry.month] = {count: result.count || null, frp: result.count ? result.frp : null, sha256:hashes(entry).join(';')};
     }
@@ -124,15 +126,47 @@ function editGeometry() {
     messages('Move the pins, then choose Use polygon to check and apply the edited area.');
 }
 
+export function setBasemap(mode) {
+    if (!map) return;
+    const request = ++basemapEpoch;
+    clearTimeout(tileTimer);
+    if (tile) {map.removeLayer(tile);tile=null;}
+    const status=element('basemap-status');
+    if (mode === 'local') {status.textContent='Natural Earth';return;}
+    const street=mode==='street';
+    const url=street?'https://tile.openstreetmap.org/{z}/{x}/{y}.png':
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+    const attribution=street?'<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>':
+        'Imagery © Esri, Vantor, Earthstar Geographics and the GIS User Community';
+    let loaded=false;
+    status.textContent='Loading base map…';
+    function fallback() {
+        if (request!==basemapEpoch || loaded) return;
+        if (tile) {map.removeLayer(tile);tile=null;}
+        status.textContent='Provider unavailable · showing Natural Earth';
+    }
+    tile=L.tileLayer(url,{attribution,referrerPolicy:'strict-origin-when-cross-origin'});
+    tile.on('tileload',()=>{
+        if(request!==basemapEpoch) return;
+        loaded=true;
+        clearTimeout(tileTimer);
+        status.textContent=street?'OpenStreetMap roads':'Esri imagery · contextual dates vary';
+    });
+    tile.addTo(map);
+    if (!loaded) tileTimer=setTimeout(fallback,4500);
+}
+
 async function initMap() {
     if (map) return;
     map = L.map('detail-map',{preferCanvas:true,worldCopyJump:false,maxZoom:13,zoomSnap:.25});
     L.control.scale({imperial:false}).addTo(map);
     map.attributionControl.addAttribution('Natural Earth · NASA FIRMS / Portolan');
-    const basemap = L.geoJSON(null,{interactive:false,style:{color:'#98a399',fillColor:'#d9ddd1',fillOpacity:1,weight:.8}}).addTo(map);
+    element('recenter-map').onclick = fitStudyArea;
+    map.createPane('terrain').style.zIndex = 190;
+    const basemap = L.geoJSON(null,{pane:'terrain',interactive:false,style:{color:'#98a399',fillColor:'#d9ddd1',fillOpacity:1,weight:.8}}).addTo(map);
     fetch('/assets/local-geography.json').then(response => response.json()).then(data => {
         basemap.addData(data.countries);
-        L.geoJSON(data.rivers,{interactive:false,style:{color:'#6c9cb6',opacity:.7,weight:.8}}).addTo(map).bringToBack();
+        L.geoJSON(data.rivers,{pane:'terrain',interactive:false,style:{color:'#6c9cb6',opacity:.7,weight:.8}}).addTo(map).bringToBack();
         basemap.bringToBack();
     }).catch(() => {});
     boundary = L.layerGroup().addTo(map);
@@ -147,6 +181,16 @@ async function initMap() {
         drawDraft();
     });
     new ResizeObserver(() => map.invalidateSize({pan:false})).observe(element('detail-map'));
+}
+
+function fitStudyArea() {
+    if (!map || !state) return;
+    const [w,s,e,n] = state.bounds;
+    const bounds = savedGeometry
+        ? L.geoJSON(savedGeometry).getBounds()
+        : L.latLngBounds([s,w],[n,e]);
+    map.stop();
+    map.fitBounds(bounds,{padding:[16,16],maxZoom:11,animate:false});
 }
 
 function periodMonths(from,to) {
@@ -172,7 +216,7 @@ function combineGrids(results) {
     return sums;
 }
 
-function paintGrid(cells, mode) {
+function paintGrid(cells, mode, degrees) {
     layer.clearLayers();
     const delta = mode === 'difference';
     const top = cells.reduce((max,cell) => Math.max(max,Math.abs(cell.value ?? 0)),1);
@@ -183,7 +227,7 @@ function paintGrid(cells, mode) {
         const weight = Math.sqrt(Math.abs(cell.value) / top);
         const color = mode === 'overlap' ? groups[cell.category] : delta && cell.value < 0 ?
             'hsl(206 72% '+(75-weight*34)+'%)' : tones[Math.min(tones.length-1,Math.floor(weight*tones.length))];
-        L.rectangle([[cell.y*.05,cell.x*.05],[(cell.y+1)*.05,(cell.x+1)*.05]],{
+        L.rectangle([[cell.y*degrees,cell.x*degrees],[(cell.y+1)*degrees,(cell.x+1)*degrees]],{
             stroke:false,fillColor:color,fillOpacity:.84,
         }).bindTooltip(mode === 'overlap' ? cell.category : number.format(cell.value)).addTo(layer);
     }
@@ -195,37 +239,74 @@ function paintGrid(cells, mode) {
     }
 }
 
+const weekdays = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const heatColors = ['#fff2d4','#ffd088','#f19852','#b54b2c','#70243c'];
+
+function heatScale(values, unit) {
+    const peak = Math.max(0,...values);
+    // More resolution at the lower end, with explicit integer ranges in the legend.
+    const limits = [...new Set(heatColors.map((_,index) =>
+        Math.ceil(peak*((index+1)/heatColors.length)**2)))].filter(Boolean);
+    const bands = limits.map((high,index) => {
+        const low = index ? limits[index-1]+1 : 1;
+        const color = heatColors[limits.length === 1 ? 2 : Math.round(index*(heatColors.length-1)/(limits.length-1))];
+        const ink = color === heatColors[3] || color === heatColors[4] ? '#fff' : '#29201e';
+        return {high, color, ink, label: low === high ? number.format(low) : number.format(low)+'–'+number.format(high)};
+    });
+    const swatch = (label,cls,style='') => '<li><i aria-hidden="true" class="'+cls+'"'+style+'></i>'+label+'</li>';
+    const legend = '<div class="fire-scale"><strong>'+unit+'</strong><ul>'+
+        bands.map(band => swatch(band.label,'', ' style="--heat-fill:'+band.color+'"')).join('')+
+        (values.includes(0) ? swatch('0','heat-zero') : '')+swatch('No value','heat-empty')+'</ul></div>';
+    const props = value => {
+        if (value == null) return 'class="heat-empty"';
+        if (value === 0) return 'class="heat-zero"';
+        const band = bands.find(item => value <= item.high);
+        return 'style="--heat-fill:'+band.color+';--heat-ink:'+band.ink+'"';
+    };
+    return {legend,props};
+}
+
 function drawSpatialTime(result,month) {
-    const dates = new Map(result.days), counts = result.days.map(([,n]) => n);
+    const dates = new Map(result.days);
     const [year,m] = month.split('-').map(Number);
     const dayCount = new Date(Date.UTC(year,m,0)).getUTCDate();
     const firstDay = (new Date(Date.UTC(year,m-1,1)).getUTCDay()+6)%7;
-    const top = Math.max(1,...counts);
-    const headers = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-    const cells = Array.from({length:Math.ceil((dayCount + firstDay)/7)*7},(_,i) => {
+    const daily = heatScale([...dates.values()],'Reported detections per UTC day');
+    const cells = Array.from({length:Math.ceil((dayCount+firstDay)/7)*7},(_,i) => {
         const day = i-firstDay+1;
         if (day < 1 || day > dayCount) return '<span aria-hidden="true"></span>';
         const key = month+'-'+String(day).padStart(2,'0'), value = dates.get(key);
-        return '<button type="button" data-day="'+key+'" aria-pressed="'+(selectedDate===key)+'" aria-label="'+key+', '+(value ?? 'unavailable')+
-            '" style="--day-bg:'+(value ? tones[Math.floor(Math.sqrt(value/top)*(tones.length-1))] : 'var(--miss)')+'">'+day+'</button>';
+        const label = key+' · '+(value == null ? 'no daily value' : number.format(value)+' reported detections');
+        return '<button type="button" data-day="'+key+'" aria-pressed="'+(selectedDate===key)+'" aria-label="'+label+
+            '" title="'+label+'" '+daily.props(value)+'><b>'+day+'</b><span>'+ (value == null ? '—' : number.format(value))+'</span></button>';
     });
-    element('spatial-days').innerHTML = '<h3>Daily records · '+month+'</h3><p>Numbered cells without detections have unverified day coverage. Choose a day to update the map.</p><div class="daily-grid">'+
-        headers.map(name => '<span>'+name+'</span>').join('')+cells.join('')+'</div><button type="button" data-day="">Whole month</button>';
-    const hourly = new Map(result.hourly), hourlyTop = Math.max(1,...hourly.values());
+    const header = selectedDate ? '<a href="#map-title">View '+selectedDate+' on the map</a>' : '<span>UTC days</span>';
+    element('spatial-days').innerHTML = '<div class="time-heading"><h3>Daily detections · '+month+'</h3>'+header+'</div>'+
+        '<p>Select a date to filter the map. The smaller number is the detection count.</p><div class="daily-grid">'+
+        weekdays.map(name => '<span class="day-label">'+name+'</span>').join('')+cells.join('')+'</div>'+daily.legend+
+        '<button class="whole-month" type="button" data-day="" aria-pressed="'+(!selectedDate)+'">Whole month</button>';
+    const hourly = new Map(result.hourly);
+    const hours = heatScale([...hourly.values()],'Reported detections per weekday × hour');
     let rows = '';
     for (let hour=0;hour<24;hour++) {
         rows += '<tr><th scope="row">'+String(hour).padStart(2,'0')+':00</th>';
         for (let day=0;day<7;day++) {
             const value = hourly.get(hour*7+day);
-            rows += '<td><meter min="0" max="'+hourlyTop+'" value="'+(value ?? 0)+'" aria-label="'+(value ?? 'No reported detections')+'"></meter> '+(value ?? '—')+'</td>';
+            rows += '<td '+hours.props(value)+'>'+(value == null ? '—' : number.format(value))+'</td>';
         }
         rows += '</tr>';
     }
-    element('spatial-hours').innerHTML = '<details><summary>Weekday × local solar time</summary><p>Weekday uses the UTC acquisition date. Hours use the recorded solar-time bin. Missing bins do not establish observation coverage.</p><div class="scroll"><table><thead><tr><th>Hour</th>'+headers.map(day => '<th scope="col">'+day+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div></details>';
+    element('spatial-hours').innerHTML = '<section><h3>Weekday × local solar time</h3>'+
+        '<p>Columns use the UTC acquisition weekday. Rows use the recorded local solar time.</p>'+hours.legend+
+        '<div class="scroll"><table class="hour-heatmap"><thead><tr><th scope="col">Hour</th>'+
+        weekdays.map(day => '<th scope="col">'+day+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div></section>';
 }
 
 const sameBounds = (a,b) => a?.length === 4 && a.every((value,i) => value === b[i]);
-const cellArea = y => 6371**2 * (.05*Math.PI/180) * (Math.sin((y+1)*.05*Math.PI/180)-Math.sin(y*.05*Math.PI/180));
+const cellArea = (y,degrees) => {
+    const radians = degrees * Math.PI / 180;
+    return 6371**2 * radians * (Math.sin((y+1)*radians)-Math.sin(y*radians));
+};
 
 let yearVersion = 0;
 async function drawDailyYear(selection) {
@@ -236,8 +317,14 @@ async function drawDailyYear(selection) {
     try {
         const days = new Map(), geometry = savedGeometry;
         const inventory = await manifest();
-        for (const entry of Object.values(inventory)) {
-            if (entry.region !== selection.region || !entry.month.startsWith(year) ||
+        const mapped = Object.values(inventory).filter(entry => entry.region === selection.region);
+        if (revision !== yearVersion) return;
+        if (mapped.length && mapped.every(entry => entry.kind === 'grid')) {
+            target.textContent = 'The mapped extract for this region is a monthly grid. Daily counts require individual records.';
+            return;
+        }
+        for (const entry of mapped) {
+            if (entry.kind === 'grid' || !entry.month.startsWith(year) ||
                 !selection.platforms.length ||
                 !selection.platforms.every(platform => entry.products.includes(platform+':'+selection.product))) continue;
             const result = await request(entry,geometry,{platforms:selection.platforms,product:selection.product,metric:'n'});
@@ -246,7 +333,13 @@ async function drawDailyYear(selection) {
         }
         const start = Date.UTC(Number(year),0,1), count = (Date.UTC(Number(year)+1,0,1)-start)/86400000;
         const offset = (new Date(start).getUTCDay()+6)%7;
-        const peak = Math.max(1,...days.values());
+        const scale = heatScale([...days.values()],'Reported detections per UTC day');
+        const labels = new Intl.DateTimeFormat('en',{month:'short',timeZone:'UTC'});
+        const monthLabels = Array.from({length:12},(_,month) => {
+            const date = new Date(Date.UTC(Number(year),month,1));
+            const week = 1+Math.floor(((date-start)/86400000+offset)/7);
+            return '<span data-month="'+(month+1)+'" style="grid-column:'+week+'">'+labels.format(date)+'</span>';
+        }).join('');
         let cells = '';
         const firstRecorded = [...days.keys()].sort()[0];
         const focusDay = selectedDate && days.has(selectedDate) ? selectedDate : firstRecorded;
@@ -254,19 +347,49 @@ async function drawDailyYear(selection) {
             if (index < offset) {cells += '<span aria-hidden="true"></span>';continue;}
             const day = new Date(start+(index-offset)*86400000).toISOString().slice(0,10);
             const value = days.get(day);
-            const hex = value ? tones[Math.floor(Math.sqrt(value/peak)*(tones.length-1))] : 'var(--miss)';
-            cells += '<button type="button" tabindex="'+(day===focusDay ? '0' : '-1')+'" '+(value ? 'data-year-day="'+day+'"' : 'disabled')+' title="'+day+' · '+
-                (value ?? 'unavailable')+'" aria-label="'+day+' · '+(value ?? 'unavailable')+'" style="--day-bg:'+hex+'"></button>';
+            const label = day+' · '+(value == null ? 'no daily value' : number.format(value)+' reported detections');
+            cells += '<button type="button" tabindex="'+(day===focusDay ? '0' : '-1')+'" '+
+                (value == null ? 'disabled' : 'data-year-day="'+day+'" aria-pressed="'+(day===selectedDate)+'"')+
+                ' title="'+label+'" aria-label="'+label+'" '+scale.props(value)+'></button>';
         }
-        if (revision === yearVersion) target.innerHTML = '<p>'+year+' · UTC days · 0 to '+number.format(peak)+
-            ' reported detections. Gray days have no confirmed daily value.</p><div class="daily-year-grid">'+cells+'</div>';
+        const weeks = Math.ceil((count+offset)/7);
+        if (revision !== yearVersion) return;
+        target.innerHTML = '<div class="scroll"><div class="year-calendar" style="--weeks:'+weeks+'">'+
+            '<div class="year-month-labels" aria-hidden="true">'+monthLabels+'</div>'+
+            '<div class="year-weekday-labels" aria-hidden="true">'+weekdays.map(day => '<span>'+day+'</span>').join('')+'</div>'+
+            '<div class="daily-year-grid" aria-label="'+year+' UTC dates">'+cells+'</div></div></div>'+
+            scale.legend+'<p class="coverage-caption">'+year+' · Shaded squares show reported detections. Hatched squares have no daily value in the retrieved extracts.</p>';
+        const scroller = target.querySelector('.scroll');
+        const monthLabel = target.querySelector('[data-month="'+Number(selection.month.slice(-2))+'"]');
+        scroller.scrollLeft = monthLabel.getBoundingClientRect().left-scroller.getBoundingClientRect().left-38;
     } catch (error) {if (revision === yearVersion) target.textContent = error.message;}
+}
+
+let dateInventoryRegion = null;
+function renderMapDates(inventory,region,month) {
+    const select = element('spatial-dates');
+    if (dateInventoryRegion !== region) {
+        const dates = Object.values(inventory).filter(entry => entry.region === region)
+            .sort((a,b) => b.month.localeCompare(a.month));
+        const formatter = new Intl.DateTimeFormat('en',{month:'short',year:'numeric',timeZone:'UTC'});
+        select.replaceChildren(new Option(dates.length ? 'Choose an available month' : 'No mapped months', ''));
+        select.options[0].disabled = true;
+        for (const entry of dates) {
+            const products = [...new Set(entry.products.map(p => p.split(':')[1].toUpperCase()))].sort().reverse();
+            const label = formatter.format(new Date(entry.month+'-01T00:00:00Z'))+' · '+products.join(' + ');
+            select.add(new Option(label,entry.month));
+        }
+        select.disabled = !dates.length;
+        dateInventoryRegion = region;
+    }
+    select.value = [...select.options].some(option => option.value === month) ? month : '';
 }
 
 export async function renderSpatial(selection,onChange) {
     callback = onChange;
     const revision = ++renderVersion;
     const {region,month,bounds,periods,platforms,comparison,metric,product,partialMonth} = selection;
+    if (state?.region !== region) element('aoi-import-status').hidden = true;
     selectedDate = selection.day?.startsWith(month) ? selection.day : null;
     if (state?.region !== region) {points = null; draftGeometry = null;}
     state = selection;
@@ -277,7 +400,8 @@ export async function renderSpatial(selection,onChange) {
     boundary.clearLayers();
     L.rectangle(corners,{color:'#42798b',weight:2,fill:false,interactive:false}).addTo(boundary);
     if (fittedRegion !== region) {
-        map.fitBounds(corners,{padding:[14,14],animate:false});
+        fitStudyArea();
+        if (!fittedRegion) setBasemap(element('basemap').value);
         fittedRegion = region;
     }
     drawDraft();
@@ -290,16 +414,32 @@ export async function renderSpatial(selection,onChange) {
     element('spatial-provenance').textContent = '';
     element('spatial-shard').hidden = true;
     element('spatial-grid-export').disabled = true;
+    const mappedShortcut = element('mapped-month-shortcut');
+    mappedShortcut.hidden = true;
+    const showMappedMonth = mappedMonth => {
+        mappedShortcut.dataset.month = mappedMonth;
+        const dateLabel = mappedShortcut.querySelector('time');
+        dateLabel.textContent = mappedMonth;
+        dateLabel.dateTime = mappedMonth;
+        mappedShortcut.hidden = false;
+    };
     displayed = null;
     layer.clearLayers();
-    if (element('daily-year').open) drawDailyYear(selection);
+    drawDailyYear(selection);
     messages('Checking spatial coverage.');
     try {
         const index = await manifest();
         if (revision !== renderVersion) return;
+        renderMapDates(index,region,month);
         const mode = element('spatial-layer').value;
         const focusMonth = mode === 'difference' ? periods.b1 : month;
         const entry = index[region+':'+focusMonth];
+        const mapped = Object.values(index).filter(item => item.region === region);
+        const gridOnly = entry?.kind === 'grid' || (mapped.length > 0 && mapped.every(item => item.kind === 'grid'));
+        element('aoi-grid-note').hidden = !gridOnly;
+        element('aoi-draw').disabled = gridOnly;
+        element('aoi-import-button').disabled = gridOnly;
+        element('aoi-edit').disabled = gridOnly || !savedGeometry;
         const mapMetric = element('map-grid-metric').value === 'cell_days' ? 'cell_days' : metric;
         const opts = {platforms,otherPlatforms:[],product,metric:mapMetric,day:selectedDate};
         const geometry = savedGeometry;
@@ -307,17 +447,30 @@ export async function renderSpatial(selection,onChange) {
         const covers = item => item && sameBounds(item.bounds,bounds) && expectation.length &&
             expectation.every(platform => item.products.includes(platform+':'+product));
         if (!covers(entry)) {
-            messages('No matching points for this area, month and product. Use the monthly calendar or select an available extract below.');
+            messages('No mapped data for this selection. Monthly calendar values remain available when reported.');
+            const available = mapped.filter(item => sameBounds(item.bounds,bounds)).sort((a,b) => b.month.localeCompare(a.month))[0];
+            if (available && available.month !== month && mode !== 'difference') showMappedMonth(available.month);
             return;
         }
+        if (gridOnly && geometry) {
+            messages('Clear the custom polygon to view the full study rectangle grid.');
+            return;
+        }
+        if (gridOnly && selectedDate && mode !== 'difference') {
+            messages('This map has a monthly grid. Choose the whole month to see it.');
+            showMappedMonth(month);
+            return;
+        }
+        const degrees = gridDegrees(entry);
         const displayPlatforms = mode === 'overlap' ? expectation : platforms;
         const sourceStatus = entry.reconciliation.status === 'matched' ? 'Reconciled with the monthly Parquet.' :
             'Separate source snapshot. Calendar aggregates and this map may differ.';
-        element('spatial-provenance').textContent = sourceStatus + ' Raw '+product.toUpperCase()+' detections · '+displayPlatforms.join(' + ')+
+        const mapTitle = entry.kind === 'grid' ? degrees+'° hotspot grid' : 'Raw detections';
+        element('spatial-provenance').textContent = sourceStatus + ' '+mapTitle+' · '+product.toUpperCase()+' · '+displayPlatforms.join(' + ')+
             ' · '+mapMetric.replace('_',' ')+' · '+(mode === 'difference' ? periods.a0+'…'+periods.a1+' vs '+periods.b0+'…'+periods.b1 : selectedDate ?? month)+' UTC.';
         const link = element('spatial-shard');
         link.href = '/data/spatial/' + (entry.file ?? 'index.json');
-        link.textContent = entry.file ? 'Download source extract' : 'Download source shard inventory';
+        link.textContent = entry.kind === 'grid' ? 'Download gridded extract' : entry.file ? 'Download source extract' : 'Download source shard inventory';
         link.hidden = false;
         let result;
         let sources = [entry];
@@ -325,9 +478,9 @@ export async function renderSpatial(selection,onChange) {
             const a = periodMonths(periods.a0,periods.a1), b = periodMonths(periods.b0,periods.b1);
             if (!a.length || a.length !== b.length ||
                 a.map(m=>m.slice(5)).sort().join() !== b.map(m=>m.slice(5)).sort().join() ||
-                [...a,...b].some(m=>m >= partialMonth || !covers(index[region+':'+m]) ||
+                [...a,...b].some(m=>m >= partialMonth || !covers(index[region+':'+m]) || gridDegrees(index[region+':'+m]) !== degrees ||
                     index[region+':'+m].reconciliation.status !== 'matched')) {
-                messages('A/B difference requires reconciled points for every corresponding month in two equally scoped periods.');
+                messages('A/B difference requires reconciled maps at the same resolution for every corresponding month in two equally scoped periods.');
                 return;
             }
             async function analyzePeriod(months) {
@@ -349,9 +502,9 @@ export async function renderSpatial(selection,onChange) {
         }
         if (revision !== renderVersion) return;
         const density = element('map-density').checked && mode !== 'overlap';
-        const grid = density ? result.grid.map(cell => ({...cell,value:cell.value == null ? null : cell.value/cellArea(cell.y)})) : result.grid;
-        paintGrid(grid,mode);
-        displayed = {grid,mode,metric:density ? mapMetric+'_per_km2' : mapMetric,product,platforms:[...opts.platforms,...opts.otherPlatforms],month,region,
+        const grid = density ? result.grid.map(cell => ({...cell,value:cell.value == null ? null : cell.value/cellArea(cell.y,degrees)})) : result.grid;
+        paintGrid(grid,mode,degrees);
+        displayed = {grid,mode,degrees,metric:density ? mapMetric+'_per_km2' : mapMetric,product,platforms:[...opts.platforms,...opts.otherPlatforms],month,region,
             day:selectedDate,geometry,periods:mode === 'difference' ? periods : null,sourceRevision:[...new Set(sources.map(source => source.sourceRevision))].join(';'),sourceFileSha256:sources.flatMap(hashes).join(';')};
         element('spatial-grid-export').disabled = !grid.length;
         if (result.days) drawSpatialTime(result,month);
@@ -371,7 +524,7 @@ function download(content,name,type) {
     setTimeout(() => URL.revokeObjectURL(url),2000);
 }
 
-export function bindSpatial(refresh,openExtract, selectDay) {
+export function bindSpatial(refresh, openExtract, selectDay) {
     element('aoi-draw').onclick = startDrawing;
     element('aoi-edit').onclick = editGeometry;
     element('aoi-undo').onclick = () => {
@@ -385,17 +538,26 @@ export function bindSpatial(refresh,openExtract, selectDay) {
         try { updateGeometry(parseAOI(draftGeometry ?? {type:'Polygon',coordinates:[[...points,points[0]]]},state.bounds)); }
         catch (error) {messages(error.message);}
     };
+    element('aoi-import-button').onclick = () => element('aoi-import').click();
     element('aoi-import').onchange = async event => {
         const input = event.target, file = input.files[0];
         if (!file) return;
+        const status = element('aoi-import-status'), region = regionKey;
+        status.hidden = false;
         try {
             if (file.size > 200_000) throw new Error('Choose a GeoJSON file of at most 200 KB.');
-            updateGeometry(parseAOI(JSON.parse(await file.text()),state.bounds));
-        } catch (error) {messages(error.message);}
+            const contents = await file.text();
+            if (region !== regionKey || !state) throw new Error('The study area changed. Select the file again.');
+            updateGeometry(parseAOI(JSON.parse(contents),state.bounds));
+            status.textContent = 'Imported '+file.name;
+        } catch (error) {status.textContent = error.message;}
         finally {input.value = '';}
     };
     element('aoi-export').onclick = () => download(JSON.stringify(savedGeometry,null,2),regionKey+'-aoi.geojson','application/geo+json');
-    element('aoi-clear').onclick = () => updateGeometry(null);
+    element('aoi-clear').onclick = () => {
+        element('aoi-import-status').hidden = true;
+        updateGeometry(null);
+    };
     element('spatial-layer').onchange = refresh;
     element('spatial-viirs').onchange = refresh;
     element('map-grid-metric').onchange = refresh;
@@ -404,9 +566,6 @@ export function bindSpatial(refresh,openExtract, selectDay) {
         const target = event.target.closest('[data-day]');
         if (!target) return;
         selectDay(target.dataset.day || null);
-    };
-    element('daily-year').ontoggle = () => {
-        if (element('daily-year').open && state) drawDailyYear(state);
     };
     element('daily-year-grid').onclick = event => {
         const date = event.target.closest('[data-year-day]')?.dataset.yearDay;
@@ -432,23 +591,23 @@ export function bindSpatial(refresh,openExtract, selectDay) {
     element('spatial-grid-export').onclick = () => {
         if (!displayed) return;
         const {grid,...metadata} = displayed;
-        const header = ['grid_west','grid_south','value','overlap','region','month','product','platforms','metric','day','area_geojson','periods','source_revision','source_sha256'];
+        const header = ['grid_west','grid_south','value','overlap','region','month','product','platforms','metric','day','area_geojson','periods','source_revision','source_sha256','cell_degrees'];
         const encode = value => '"'+String(value ?? '').replaceAll('"','""')+'"';
-        const rows = grid.map(cell => [cell.x*.05,cell.y*.05,metadata.mode === 'overlap' ? null : cell.value,metadata.mode === 'overlap' ? cell.category : null,
+        const rows = grid.map(cell => [cell.x*metadata.degrees,cell.y*metadata.degrees,metadata.mode === 'overlap' ? null : cell.value,metadata.mode === 'overlap' ? cell.category : null,
             metadata.region,metadata.month,metadata.product,metadata.platforms.join('+'),metadata.metric,metadata.day,
             metadata.geometry ? JSON.stringify(metadata.geometry) : null,metadata.periods ? JSON.stringify(metadata.periods) : null,
-            metadata.sourceRevision,metadata.sourceFileSha256]);
+            metadata.sourceRevision,metadata.sourceFileSha256,metadata.degrees]);
         download([header,...rows].map(row => row.map(encode).join(',')).join('\r\n'),metadata.region+'-'+metadata.month+'-grid.csv','text/csv');
     };
-    manifest().then(index => {
-        const list = element('spatial-available');
-        for (const entry of Object.values(index)) {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.textContent = entry.region + ' · ' + entry.month;
-            button.onclick = () => openExtract(entry);
-            list.append(button);
-        }
-        if (!list.children.length) list.textContent = 'No reconciled or separate spatial extracts are available yet.';
-    }).catch(error => {element('spatial-available').textContent = error.message;});
+    const changeMappedMonth = async month => {
+        const region = state?.region;
+        if (!region || !month) return;
+        try {
+            const index = await manifest();
+            const entry = index[region+':'+month];
+            if (entry && state?.region === region) openExtract(entry);
+        } catch (error) {messages(error.message);}
+    };
+    element('spatial-dates').onchange = event => changeMappedMonth(event.target.value);
+    element('mapped-month-shortcut').onclick = event => changeMappedMonth(event.currentTarget.dataset.month);
 }
