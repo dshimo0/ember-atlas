@@ -1,0 +1,11 @@
+{
+  "source": "MODIS_SP",
+  "bbox": "-125.0,32.0,-114.0,42.5",
+  "start": "2020-01-31",
+  "end": "2020-02-04",
+  "retrieved_at": "2026-11-15T04:37:52.949393+00:00",
+  "sha256": "2ebd2d36c16b1a53334aa96a7dfbb486a5bd0b81288f39213d4ba8a541a2ebcf",
+  "rows": 204,
+  "pipeline_version": "ember-1",
+  "processing_class": "SP"
+}

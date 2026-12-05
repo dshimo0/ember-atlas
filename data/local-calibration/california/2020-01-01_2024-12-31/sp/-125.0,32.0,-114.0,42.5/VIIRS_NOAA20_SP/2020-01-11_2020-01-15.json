@@ -1,0 +1,11 @@
+{
+  "source": "VIIRS_NOAA20_SP",
+  "bbox": "-125.0,32.0,-114.0,42.5",
+  "start": "2020-01-11",
+  "end": "2020-01-15",
+  "retrieved_at": "2026-11-15T04:37:12.354258+00:00",
+  "sha256": "36c4ca40456d535ede6318468b66c72e30192f0565afc395473f6c012f82b608",
+  "rows": 257,
+  "pipeline_version": "ember-1",
+  "processing_class": "SP"
+}

@@ -1,0 +1,20 @@
+{
+  "region": {
+    "id": "chilecito",
+    "name": "Chilecito study area",
+    "bounds": [
+      -68,
+      -30,
+      -67,
+      -29
+    ]
+  },
+  "start": "2020-01-01",
+  "end": "2024-12-31",
+  "sources": "MODIS_SP,VIIRS_NOAA20_SP",
+  "train": "2020,2021,2022",
+  "holdout": "2023,2024",
+  "requests": 732,
+  "geometry": "project-defined exploratory rectangle",
+  "publication_approved": false
+}

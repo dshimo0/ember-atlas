@@ -1,0 +1,21 @@
+{
+  "region": {
+    "id": "california",
+    "name": "California",
+    "bounds": [
+      -125,
+      32,
+      -114,
+      42.5
+    ],
+    "extent_note": "California study area: 125\u2013114\u00b0W, 32\u201342.5\u00b0N; a box including adjacent land and ocean, not a state mask."
+  },
+  "start": "2020-01-01",
+  "end": "2024-12-31",
+  "sources": "MODIS_SP,VIIRS_NOAA20_SP",
+  "train": "2020,2021,2022",
+  "holdout": "2023,2024",
+  "requests": 732,
+  "geometry": "project-defined exploratory rectangle",
+  "publication_approved": false
+}

@@ -586,5 +586,415 @@
     ],
     "file": "pantanal-2020-09.json.gz",
     "sha256": "8d75125da33b8d7a12eff69f675513308d8e9ec857b5be334abe153aafe73b43"
+  },
+  "africa_w:2024-09": {
+    "kind": "grid",
+    "cellDegrees": 0.25,
+    "region": "africa_w",
+    "month": "2024-09",
+    "bounds": [
+      -18,
+      4,
+      20,
+      18
+    ],
+    "products": [
+      "Aqua:sp",
+      "NOAA-20:sp",
+      "NOAA-21:nrt",
+      "Suomi-NPP:sp",
+      "Terra:sp"
+    ],
+    "source": "https://data.source.coop/portolan-mirrors/firms-catalog/detections/year=2024/detections.parquet",
+    "sourceRevision": "\"08a0e7b1444ec33827bc4968cc6d0d77-146\"",
+    "acquiredUtc": "2026-11-16T04:39:12.195390+00:00",
+    "fromUtc": "2024-09-01",
+    "untilUtcExclusive": "2024-10-01",
+    "filters": "Strict rectangle interior; type = 0 OR type IS NULL; no confidence threshold",
+    "reconciliation": {
+      "status": "matched",
+      "scope": "platform and product totals (count and summed FRP)",
+      "backfillSha256": "475bce45a0d75e7307e107b5a1b3b712617849f9e69022913a094125c5b11a27",
+      "expectedDetections": 8323,
+      "actualDetections": 8323
+    },
+    "columns": [
+      "cell_x",
+      "cell_y",
+      "detections",
+      "frp_mw",
+      "occupied_utc_days_bitmask"
+    ],
+    "file": "africa_w-2024-09-grid.json.gz",
+    "sha256": "195138d1943a066aacfd2d7061ff8cf0d39151a1fa5165fa68e974101d5cd4e7"
+  },
+  "africa_c:2024-09": {
+    "kind": "grid",
+    "cellDegrees": 0.25,
+    "region": "africa_c",
+    "month": "2024-09",
+    "bounds": [
+      8,
+      -14,
+      32,
+      6
+    ],
+    "products": [
+      "Aqua:sp",
+      "NOAA-20:sp",
+      "NOAA-21:nrt",
+      "Suomi-NPP:sp",
+      "Terra:sp"
+    ],
+    "source": "https://data.source.coop/portolan-mirrors/firms-catalog/detections/year=2024/detections.parquet",
+    "sourceRevision": "\"08a0e7b1444ec33827bc4968cc6d0d77-146\"",
+    "acquiredUtc": "2026-11-16T04:39:12.312681+00:00",
+    "fromUtc": "2024-09-01",
+    "untilUtcExclusive": "2024-10-01",
+    "filters": "Strict rectangle interior; type = 0 OR type IS NULL; no confidence threshold",
+    "reconciliation": {
+      "status": "matched",
+      "scope": "platform and product totals (count and summed FRP)",
+      "backfillSha256": "4a6c1a9d21c47b99167eaae3e98078191f5c2f8ddaf6704f6d71c2968340565c",
+      "expectedDetections": 1328437,
+      "actualDetections": 1328437
+    },
+    "columns": [
+      "cell_x",
+      "cell_y",
+      "detections",
+      "frp_mw",
+      "occupied_utc_days_bitmask"
+    ],
+    "file": "africa_c-2024-09-grid.json.gz",
+    "sha256": "fe4249e9e365636535aa6fb181c479743a4971d8c2c1cea0620683f107594ad4"
+  },
+  "africa_e:2024-09": {
+    "kind": "grid",
+    "cellDegrees": 0.25,
+    "region": "africa_e",
+    "month": "2024-09",
+    "bounds": [
+      32,
+      -12,
+      52,
+      18
+    ],
+    "products": [
+      "Aqua:sp",
+      "NOAA-20:sp",
+      "NOAA-21:nrt",
+      "Suomi-NPP:sp",
+      "Terra:sp"
+    ],
+    "source": "https://data.source.coop/portolan-mirrors/firms-catalog/detections/year=2024/detections.parquet",
+    "sourceRevision": "\"08a0e7b1444ec33827bc4968cc6d0d77-146\"",
+    "acquiredUtc": "2026-11-16T04:39:12.359485+00:00",
+    "fromUtc": "2024-09-01",
+    "untilUtcExclusive": "2024-10-01",
+    "filters": "Strict rectangle interior; type = 0 OR type IS NULL; no confidence threshold",
+    "reconciliation": {
+      "status": "matched",
+      "scope": "platform and product totals (count and summed FRP)",
+      "backfillSha256": "876417c4d4df1642f8f8acd8e1166b8f0ed0f4e266274a2f863760c296106931",
+      "expectedDetections": 420417,
+      "actualDetections": 420417
+    },
+    "columns": [
+      "cell_x",
+      "cell_y",
+      "detections",
+      "frp_mw",
+      "occupied_utc_days_bitmask"
+    ],
+    "file": "africa_e-2024-09-grid.json.gz",
+    "sha256": "cd7f466790567d7d12813254b1ccacfdc5420a214e28fdacf1fc4f83f0f3bf30"
+  },
+  "africa_s:2024-09": {
+    "kind": "grid",
+    "cellDegrees": 0.25,
+    "region": "africa_s",
+    "month": "2024-09",
+    "bounds": [
+      10,
+      -35,
+      42,
+      -8
+    ],
+    "products": [
+      "Aqua:sp",
+      "NOAA-20:sp",
+      "NOAA-21:nrt",
+      "Suomi-NPP:sp",
+      "Terra:sp"
+    ],
+    "source": "https://data.source.coop/portolan-mirrors/firms-catalog/detections/year=2024/detections.parquet",
+    "sourceRevision": "\"08a0e7b1444ec33827bc4968cc6d0d77-146\"",
+    "acquiredUtc": "2026-11-16T04:39:12.518016+00:00",
+    "fromUtc": "2024-09-01",
+    "untilUtcExclusive": "2024-10-01",
+    "filters": "Strict rectangle interior; type = 0 OR type IS NULL; no confidence threshold",
+    "reconciliation": {
+      "status": "matched",
+      "scope": "platform and product totals (count and summed FRP)",
+      "backfillSha256": "6eab8820f42dc894d77f5ba520c589482d9e56052916497878a49991c47d001b",
+      "expectedDetections": 2570817,
+      "actualDetections": 2570817
+    },
+    "columns": [
+      "cell_x",
+      "cell_y",
+      "detections",
+      "frp_mw",
+      "occupied_utc_days_bitmask"
+    ],
+    "file": "africa_s-2024-09-grid.json.gz",
+    "sha256": "ecb55e20bd025bccf173be11d9f3217d7748cc03e9d92b1c5f421b8dbbe57f9b"
+  },
+  "madagascar:2024-09": {
+    "kind": "grid",
+    "cellDegrees": 0.25,
+    "region": "madagascar",
+    "month": "2024-09",
+    "bounds": [
+      43,
+      -26,
+      51,
+      -12
+    ],
+    "products": [
+      "Aqua:sp",
+      "NOAA-20:sp",
+      "NOAA-21:nrt",
+      "Suomi-NPP:sp",
+      "Terra:sp"
+    ],
+    "source": "https://data.source.coop/portolan-mirrors/firms-catalog/detections/year=2024/detections.parquet",
+    "sourceRevision": "\"08a0e7b1444ec33827bc4968cc6d0d77-146\"",
+    "acquiredUtc": "2026-11-16T04:39:12.544292+00:00",
+    "fromUtc": "2024-09-01",
+    "untilUtcExclusive": "2024-10-01",
+    "filters": "Strict rectangle interior; type = 0 OR type IS NULL; no confidence threshold",
+    "reconciliation": {
+      "status": "matched",
+      "scope": "platform and product totals (count and summed FRP)",
+      "backfillSha256": "cad1bc3ac64fd4df5a69331f89196a9767c35ddb890fce33c613ad90590a08e0",
+      "expectedDetections": 162215,
+      "actualDetections": 162215
+    },
+    "columns": [
+      "cell_x",
+      "cell_y",
+      "detections",
+      "frp_mw",
+      "occupied_utc_days_bitmask"
+    ],
+    "file": "madagascar-2024-09-grid.json.gz",
+    "sha256": "e8761a337287953a9f4af5963399a8fdd4f93d3cb2d0b3fcd6b03ff40c0de352"
+  },
+  "amazon_n:2024-09": {
+    "kind": "grid",
+    "cellDegrees": 0.25,
+    "region": "amazon_n",
+    "month": "2024-09",
+    "bounds": [
+      -75,
+      -10,
+      -50,
+      5
+    ],
+    "products": [
+      "Aqua:sp",
+      "NOAA-20:sp",
+      "NOAA-21:nrt",
+      "Suomi-NPP:sp",
+      "Terra:sp"
+    ],
+    "source": "https://data.source.coop/portolan-mirrors/firms-catalog/detections/year=2024/detections.parquet",
+    "sourceRevision": "\"08a0e7b1444ec33827bc4968cc6d0d77-146\"",
+    "acquiredUtc": "2026-11-16T04:39:12.607292+00:00",
+    "fromUtc": "2024-09-01",
+    "untilUtcExclusive": "2024-10-01",
+    "filters": "Strict rectangle interior; type = 0 OR type IS NULL; no confidence threshold",
+    "reconciliation": {
+      "status": "matched",
+      "scope": "platform and product totals (count and summed FRP)",
+      "backfillSha256": "e614fe8b98fdf7f3796b8337a0d84bd768d771a6f5ddd396ae0e1952fc57651c",
+      "expectedDetections": 858605,
+      "actualDetections": 858605
+    },
+    "columns": [
+      "cell_x",
+      "cell_y",
+      "detections",
+      "frp_mw",
+      "occupied_utc_days_bitmask"
+    ],
+    "file": "amazon_n-2024-09-grid.json.gz",
+    "sha256": "5446dca0c1357a5d8779d6ce98c2ddfde4d7292e929fd95120a40fa32c45fede"
+  },
+  "cenamerica:2024-09": {
+    "kind": "grid",
+    "cellDegrees": 0.25,
+    "region": "cenamerica",
+    "month": "2024-09",
+    "bounds": [
+      -105,
+      7,
+      -77,
+      25
+    ],
+    "products": [
+      "Aqua:sp",
+      "NOAA-20:sp",
+      "NOAA-21:nrt",
+      "Suomi-NPP:sp",
+      "Terra:sp"
+    ],
+    "source": "https://data.source.coop/portolan-mirrors/firms-catalog/detections/year=2024/detections.parquet",
+    "sourceRevision": "\"08a0e7b1444ec33827bc4968cc6d0d77-146\"",
+    "acquiredUtc": "2026-11-16T04:39:12.617291+00:00",
+    "fromUtc": "2024-09-01",
+    "untilUtcExclusive": "2024-10-01",
+    "filters": "Strict rectangle interior; type = 0 OR type IS NULL; no confidence threshold",
+    "reconciliation": {
+      "status": "matched",
+      "scope": "platform and product totals (count and summed FRP)",
+      "backfillSha256": "21e931d3a0fb085f08118f23557203fb4de15225d2f9c6ac45da01dfbc67fd6d",
+      "expectedDetections": 7713,
+      "actualDetections": 7713
+    },
+    "columns": [
+      "cell_x",
+      "cell_y",
+      "detections",
+      "frp_mw",
+      "occupied_utc_days_bitmask"
+    ],
+    "file": "cenamerica-2024-09-grid.json.gz",
+    "sha256": "9d865e7ea54d39ccc68b247098136b5fe3a5d5dd53cef5ff54464bfaaaaa089a"
+  },
+  "andes_s:2024-09": {
+    "kind": "grid",
+    "cellDegrees": 0.25,
+    "region": "andes_s",
+    "month": "2024-09",
+    "bounds": [
+      -75,
+      -55,
+      -63,
+      -20
+    ],
+    "products": [
+      "Aqua:sp",
+      "NOAA-20:sp",
+      "NOAA-21:nrt",
+      "Suomi-NPP:sp",
+      "Terra:sp"
+    ],
+    "source": "https://data.source.coop/portolan-mirrors/firms-catalog/detections/year=2024/detections.parquet",
+    "sourceRevision": "\"08a0e7b1444ec33827bc4968cc6d0d77-146\"",
+    "acquiredUtc": "2026-11-16T04:39:12.639298+00:00",
+    "fromUtc": "2024-09-01",
+    "untilUtcExclusive": "2024-10-01",
+    "filters": "Strict rectangle interior; type = 0 OR type IS NULL; no confidence threshold",
+    "reconciliation": {
+      "status": "matched",
+      "scope": "platform and product totals (count and summed FRP)",
+      "backfillSha256": "79d6c7d8a40d217f7c630084532ff6f86739467fc8fa0fcb00cdaf5bddce4f0a",
+      "expectedDetections": 49575,
+      "actualDetections": 49575
+    },
+    "columns": [
+      "cell_x",
+      "cell_y",
+      "detections",
+      "frp_mw",
+      "occupied_utc_days_bitmask"
+    ],
+    "file": "andes_s-2024-09-grid.json.gz",
+    "sha256": "d4569f0ef16931b0101cf690ad9e929869af612ffcfba858e5a0cbe39c3b8d5f"
+  },
+  "usa_conus:2024-09": {
+    "kind": "grid",
+    "cellDegrees": 0.25,
+    "region": "usa_conus",
+    "month": "2024-09",
+    "bounds": [
+      -125,
+      25,
+      -66,
+      50
+    ],
+    "products": [
+      "Aqua:sp",
+      "NOAA-20:sp",
+      "NOAA-21:nrt",
+      "Suomi-NPP:sp",
+      "Terra:sp"
+    ],
+    "source": "https://data.source.coop/portolan-mirrors/firms-catalog/detections/year=2024/detections.parquet",
+    "sourceRevision": "\"08a0e7b1444ec33827bc4968cc6d0d77-146\"",
+    "acquiredUtc": "2026-11-16T04:39:12.720599+00:00",
+    "fromUtc": "2024-09-01",
+    "untilUtcExclusive": "2024-10-01",
+    "filters": "Strict rectangle interior; type = 0 OR type IS NULL; no confidence threshold",
+    "reconciliation": {
+      "status": "matched",
+      "scope": "platform and product totals (count and summed FRP)",
+      "backfillSha256": "7e1aed41d80c776e836ad6a098e4549e23474f049454345df91c4444b7cd0da3",
+      "expectedDetections": 210730,
+      "actualDetections": 210730
+    },
+    "columns": [
+      "cell_x",
+      "cell_y",
+      "detections",
+      "frp_mw",
+      "occupied_utc_days_bitmask"
+    ],
+    "file": "usa_conus-2024-09-grid.json.gz",
+    "sha256": "628a56b7b139fb5dba2eb2b8c93033e62a38000429cb81dccc7a85289c9496a6"
+  },
+  "canada:2024-09": {
+    "kind": "grid",
+    "cellDegrees": 0.25,
+    "region": "canada",
+    "month": "2024-09",
+    "bounds": [
+      -140,
+      49,
+      -60,
+      70
+    ],
+    "products": [
+      "Aqua:sp",
+      "NOAA-20:sp",
+      "NOAA-21:nrt",
+      "Suomi-NPP:sp",
+      "Terra:sp"
+    ],
+    "source": "https://data.source.coop/portolan-mirrors/firms-catalog/detections/year=2024/detections.parquet",
+    "sourceRevision": "\"08a0e7b1444ec33827bc4968cc6d0d77-146\"",
+    "acquiredUtc": "2026-11-16T04:39:12.740604+00:00",
+    "fromUtc": "2024-09-01",
+    "untilUtcExclusive": "2024-10-01",
+    "filters": "Strict rectangle interior; type = 0 OR type IS NULL; no confidence threshold",
+    "reconciliation": {
+      "status": "matched",
+      "scope": "platform and product totals (count and summed FRP)",
+      "backfillSha256": "dd303086fe8b753983ba26f42ac14c246f98c68ec6a0e33bed08810bcadc89ea",
+      "expectedDetections": 139531,
+      "actualDetections": 139531
+    },
+    "columns": [
+      "cell_x",
+      "cell_y",
+      "detections",
+      "frp_mw",
+      "occupied_utc_days_bitmask"
+    ],
+    "file": "canada-2024-09-grid.json.gz",
+    "sha256": "9331ed8ef26458b712356e9d07bfdbef994f7cda3b3de5c7d5b1a274bc08d389"
   }
 }
